@@ -7,7 +7,7 @@
   "description": "Cross-platform Dynamic KMB QR Code Generator & Virtual Video Test Suite (Web PWA, Android, iOS)",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/prepare-dist.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "cap:sync": "npx cap sync",

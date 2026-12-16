@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy-pages:
-    name: Build & Deploy Web PWA to GitHub Pages
+    name: Deploy Single-File Web Page to GitHub Pages
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -26,25 +26,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build Web PWA bundle
-        run: npm run build
+      - name: Prepare static Pages directory (zero-dependency index.html)
+        run: |
+          mkdir -p pages-dist
+          cp index.html pages-dist/
+          cp public/manifest.json public/icon.svg public/sw.js public/.nojekyll pages-dist/
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload GitHub Pages artifact (dist/)
+      - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: pages-dist
 
       - name: Deploy to GitHub Pages
         id: deployment

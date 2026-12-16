@@ -7,21 +7,1482 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no"
     />
     <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="KMB QR Cam" />
-    <meta
-      name="description"
-      content="九巴車牌 QR Code 助手：打車牌即出 QR Code，一撳放大螢幕方便掃描"
-    />
+    <meta name="apple-mobile-web-app-title" content="九巴車牌 QR" />
+    <meta name="description" content="九巴車牌 QR Code 助手：打車牌即出 QR Code，一撳放大螢幕方便掃描" />
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./icon.svg" />
     <title>九巴車牌 QR Code 助手</title>
+    <style>
+      :root,
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #0b0f19;
+        --surface: #131b2c;
+        --surface-2: #1c2740;
+        --surface-inset: #0a0f1a;
+        --border: #2c3b59;
+        --text: #f8fafc;
+        --muted: #cbd5e1;
+        --accent: #e11d48;
+        --accent-hover: #f43f5e;
+        --accent-soft: rgba(225, 29, 72, 0.2);
+        --guide-bg: #1e293b;
+        --guide-border: #38bdf8;
+        --guide-text: #e0f2fe;
+        --tip-bg: rgba(250, 204, 21, 0.14);
+        --tip-border: rgba(250, 204, 21, 0.45);
+        --code-bg: rgba(148, 163, 184, 0.22);
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+        --radius: 16px;
+      }
+
+      :root[data-theme='light'] {
+        color-scheme: light;
+        --bg: #f1f5f9;
+        --surface: #ffffff;
+        --surface-2: #f8fafc;
+        --surface-inset: #f1f5f9;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #334155;
+        --accent: #dc2626;
+        --accent-hover: #b91c1c;
+        --accent-soft: rgba(220, 38, 38, 0.1);
+        --guide-bg: #e0f2fe;
+        --guide-border: #0284c7;
+        --guide-text: #0c4a6e;
+        --tip-bg: #fef9c3;
+        --tip-border: #eab308;
+        --code-bg: #e2e8f0;
+        --shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+        --radius: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, 'PingFang HK', 'PingFang TC',
+          'Noto Sans TC', 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: none;
+        color: inherit;
+      }
+
+      .shell {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 16px 14px 48px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        border-radius: 13px;
+        background: linear-gradient(135deg, var(--accent), #9f1239);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #ffffff;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        line-height: 1.25;
+      }
+
+      .brand p {
+        margin: 2px 0 0;
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+
+      .theme-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 14px;
+        min-height: 46px;
+        border-radius: 12px;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        font-size: 0.95rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .main-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        box-shadow: var(--shadow);
+      }
+
+      .big-label {
+        display: block;
+        font-size: 1.15rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+      }
+
+      .big-input {
+        width: 100%;
+        background: var(--surface-inset);
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-align: center;
+        text-transform: uppercase;
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .big-input:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      .btn-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .sec-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 52px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--surface-2);
+        border: 1.5px solid var(--border);
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+
+      .sec-btn.fav-active {
+        background: rgba(245, 158, 11, 0.18);
+        border-color: #f59e0b;
+        color: #d97706;
+      }
+
+      :root[data-theme='dark'] .sec-btn.fav-active {
+        color: #fde047;
+      }
+
+      .qr-box {
+        margin: 16px 0;
+        background: #ffffff;
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .qr-canvas {
+        width: 100%;
+        max-width: 360px;
+        aspect-ratio: 1 / 1;
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .plate-badge {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 1.5rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        color: #0f172a;
+      }
+
+      .empty-note {
+        margin: 8px 0;
+        font-size: 1.12rem;
+        color: #475569;
+        font-weight: 700;
+      }
+
+      .primary-btn {
+        width: 100%;
+        min-height: 60px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 18px;
+        border-radius: 14px;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 1.22rem;
+        font-weight: 800;
+        box-shadow: 0 8px 20px rgba(225, 29, 72, 0.35);
+      }
+
+      .primary-btn:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+
+      .primary-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .section-heading {
+        margin: 0 0 12px;
+        font-size: 1.14rem;
+        font-weight: 800;
+      }
+
+      .saved-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+        gap: 10px;
+      }
+
+      .saved-chip {
+        display: flex;
+        align-items: stretch;
+        background: var(--surface-inset);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .saved-chip.active {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .saved-select {
+        flex: 1;
+        padding: 12px 10px;
+        background: transparent;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 1.2rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-align: center;
+      }
+
+      .saved-del {
+        padding: 0 12px;
+        background: transparent;
+        color: var(--muted);
+        border-left: 1px solid var(--border);
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+
+      .saved-del:hover {
+        color: var(--accent);
+      }
+
+      /* Collapsible Captain Guide */
+      .guide-toggle {
+        width: 100%;
+        min-height: 62px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: var(--guide-bg);
+        border: 2px solid var(--guide-border);
+        color: var(--guide-text);
+        font-size: 1.22rem;
+        font-weight: 800;
+        text-align: left;
+        box-shadow: var(--shadow);
+      }
+
+      .guide-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-top: 12px;
+      }
+
+      .guide-panel[hidden] {
+        display: none;
+      }
+
+      .guide-card {
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 18px;
+        box-shadow: var(--shadow);
+      }
+
+      .guide-card h3 {
+        margin: 0 0 14px;
+        font-size: 1.28rem;
+        line-height: 1.4;
+      }
+
+      .guide-card h4 {
+        margin: 0 0 10px;
+        font-size: 1.18rem;
+        line-height: 1.4;
+      }
+
+      .guide-list {
+        margin: 0;
+        padding-left: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 1.16rem; /* ~18.5px */
+        line-height: 1.72;
+        color: var(--text);
+      }
+
+      .guide-list code {
+        background: var(--code-bg);
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-weight: 800;
+      }
+
+      .guide-tip {
+        margin: 16px 0 0;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: var(--tip-bg);
+        border: 1.5px solid var(--tip-border);
+        font-size: 1.14rem; /* ~18.2px */
+        line-height: 1.65;
+        color: var(--text);
+      }
+
+      .phone-group + .phone-group {
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1.5px solid var(--border);
+      }
+
+      .advanced-wrap {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 14px;
+      }
+
+      .advanced-toggle {
+        width: 100%;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: transparent;
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .advanced-body {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .advanced-body[hidden] {
+        display: none;
+      }
+
+      .advanced-body p {
+        margin: 0;
+        font-size: 1rem;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .advanced-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: var(--surface-2);
+        border: 1.5px solid var(--border);
+        color: var(--text);
+        font-size: 1.05rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      /* Fullscreen Modal */
+      .fs-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .fs-overlay[hidden] {
+        display: none;
+      }
+
+      .fs-canvas {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .fs-hud {
+        position: fixed;
+        inset: 16px;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .fs-hud[hidden] {
+        display: none;
+      }
+
+      .fs-bar {
+        pointer-events: auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 14px;
+        padding: 12px 14px;
+        color: #ffffff;
+      }
+
+      .fs-hint {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fde68a;
+      }
+
+      .fs-close {
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 1rem;
+        font-weight: 800;
+      }
+
+      .fs-plate {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 1.25rem;
+        font-weight: 900;
+      }
+
+      .fs-quick-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .fs-quick-btn {
+        min-height: 42px;
+        padding: 6px 14px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .fs-quick-btn.active {
+        background: var(--accent);
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        z-index: 1200;
+        background: #0f172a;
+        border: 1.5px solid #475569;
+        color: #ffffff;
+        padding: 12px 20px;
+        border-radius: 999px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        white-space: nowrap;
+      }
+
+      .toast[hidden] {
+        display: none;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">QR</div>
+          <div>
+            <h1>九巴車牌 QR Code</h1>
+            <p>打車牌即出碼，一撳放大掃描</p>
+          </div>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-btn">轉淺色</button>
+      </header>
+
+      <main class="main-stack">
+        <section class="card" aria-label="輸入車牌與 QR Code">
+          <label for="plate-input" class="big-label">1. 打入車牌號碼（細階自動變大階）</label>
+          <input
+            id="plate-input"
+            type="text"
+            class="big-input"
+            value="AB1234"
+            placeholder="例如 AB1234"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            maxlength="16"
+          />
+
+          <div class="btn-row">
+            <button type="button" id="fav-btn" class="sec-btn">⭐ 記低車牌</button>
+            <button type="button" id="paste-btn" class="sec-btn">📋 貼上車牌</button>
+          </div>
+
+          <div class="qr-box">
+            <canvas id="qr-canvas" class="qr-canvas" width="720" height="720"></canvas>
+            <div id="plate-badge" class="plate-badge">AB1234</div>
+            <p id="empty-note" class="empty-note" hidden>請先喺上面輸入車牌號碼</p>
+          </div>
+
+          <button type="button" id="fullscreen-btn" class="primary-btn">
+            🔍 放大全螢幕（方便掃描）
+          </button>
+        </section>
+
+        <section id="saved-section" class="card" aria-label="已記低常用車牌">
+          <h2 class="section-heading">⭐ 已記低嘅常用車牌（一撳即轉）</h2>
+          <div id="saved-grid" class="saved-grid"></div>
+        </section>
+
+        <section aria-label="使用教學">
+          <button
+            type="button"
+            id="guide-toggle"
+            class="guide-toggle"
+            aria-expanded="false"
+            aria-controls="guide-panel"
+          >
+            <span>📖 唔識用？撳呢度睇教學</span>
+            <span id="guide-arrow">▼</span>
+          </button>
+
+          <div id="guide-panel" class="guide-panel" hidden>
+            <div class="guide-card">
+              <h3>【點樣用？3 步就搞掂】</h3>
+              <ol class="guide-list">
+                <li>
+                  <strong>打車牌：</strong>喺上面個框打入你部車嘅車牌（例如 <code>AB1234</code>，細階會自動變大階）。
+                </li>
+                <li><strong>出 QR Code：</strong>下面會即刻彈出一個專屬 QR Code。</li>
+                <li>
+                  <strong>拎去掃：</strong>撳一下「<strong>放大全螢幕</strong>」制（個芒會自動校到最光），直接對準部機掃描就得！
+                </li>
+              </ol>
+              <p class="guide-tip">
+                💡 小貼士：成日揸同一部車？撳個「<strong>⭐ 記低車牌</strong>」制，下次一撳就出，唔使次次重新打。
+              </p>
+            </div>
+
+            <div class="guide-card">
+              <h3>【點樣擺落手機桌面？（唔使次次搵網址）】</h3>
+
+              <div class="phone-group">
+                <h4>🍎 用 iPhone 嘅師兄：</h4>
+                <ol class="guide-list">
+                  <li>用 Safari 打開呢個網頁。</li>
+                  <li>
+                    撳螢幕最下面中間嗰個 <strong>「分享」制（正方形有個向上箭咀 ⬆️）</strong>。
+                  </li>
+                  <li>
+                    向上拉，撳 <strong>「加入主畫面」</strong> → 右上角撳 <strong>「新增」</strong>，桌面就會多咗個 App 圖示！
+                  </li>
+                </ol>
+              </div>
+
+              <div class="phone-group">
+                <h4>📱 用 Android 機（三星／小米等）嘅師兄：</h4>
+                <ol class="guide-list">
+                  <li>用 Chrome 打開呢個網頁。</li>
+                  <li>撳右上角 <strong>「三點」制（⋮）</strong>。</li>
+                  <li>
+                    撳 <strong>「加到主畫面」</strong>（或者「安裝應用程式」），桌面就會多咗個圖示，下次一撳即開！
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="advanced-wrap">
+              <button
+                type="button"
+                id="advanced-toggle"
+                class="advanced-toggle"
+                aria-expanded="false"
+                aria-controls="advanced-body"
+              >
+                <span>進階：下載獨立安裝檔</span>
+                <span id="advanced-arrow">▼</span>
+              </button>
+              <div id="advanced-body" class="advanced-body" hidden>
+                <p>畀熟手機嘅師兄用：可以去下面網址下載最新版本獨立安裝檔。</p>
+                <a
+                  href="https://github.com/kenyip0244/kmb-qr-virtual-camera/releases/latest"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="advanced-link"
+                >
+                  ⬇️ 前往下載最新版本安裝檔 ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Fullscreen Overlay -->
+    <div id="fs-overlay" class="fs-overlay" hidden role="dialog" aria-modal="true" aria-label="放大全螢幕掃描">
+      <canvas id="fs-canvas" class="fs-canvas" width="1080" height="1080"></canvas>
+      <div id="fs-hud" class="fs-hud">
+        <div class="fs-bar">
+          <span class="fs-hint">☀️ 已放大（輕撳畫面可隱藏按鈕）</span>
+          <button type="button" id="fs-close" class="fs-close">✕ 關閉放大</button>
+        </div>
+        <div class="fs-bar">
+          <span id="fs-plate" class="fs-plate">車牌：AB1234</span>
+          <div id="fs-quick-list" class="fs-quick-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* =====================================================================
+         * Zero-Dependency Pure-JS ISO 18004 QR Code Encoder (Error Correction H)
+         * Supports Byte mode (UTF-8), Versions 1..10 (up to 119 bytes at ECC H)
+         * ===================================================================== */
+        var QR = (function () {
+          // GF(256) with primitive polynomial 0x11d
+          var EXP = new Uint8Array(512);
+          var LOG = new Uint8Array(256);
+          (function initGF() {
+            var x = 1;
+            for (var i = 0; i < 255; i++) {
+              EXP[i] = x;
+              LOG[x] = i;
+              x <<= 1;
+              if (x & 0x100) x ^= 0x11d;
+            }
+            for (var j = 255; j < 512; j++) {
+              EXP[j] = EXP[j - 255];
+            }
+          })();
+
+          function gfMul(a, b) {
+            if (a === 0 || b === 0) return 0;
+            return EXP[LOG[a] + LOG[b]];
+          }
+
+          function rsGeneratorPoly(degree) {
+            var poly = [1];
+            for (var i = 0; i < degree; i++) {
+              var next = new Array(poly.length + 1).fill(0);
+              var factor = EXP[i];
+              for (var j = 0; j < poly.length; j++) {
+                next[j] ^= poly[j];
+                next[j + 1] ^= gfMul(poly[j], factor);
+              }
+              poly = next;
+            }
+            return poly;
+          }
+
+          function rsRemainder(data, ecLen) {
+            var gen = rsGeneratorPoly(ecLen);
+            var rem = new Uint8Array(ecLen);
+            for (var i = 0; i < data.length; i++) {
+              var factor = data[i] ^ rem[0];
+              for (var j = 0; j < ecLen - 1; j++) {
+                rem[j] = rem[j + 1] ^ gfMul(gen[j + 1], factor);
+              }
+              rem[ecLen - 1] = gfMul(gen[ecLen], factor);
+            }
+            return rem;
+          }
+
+          // Version 1..10 ECC Level H specs:
+          // [totalDataCodewords, ecPerBlock, [[blockCount, dataCodewordsPerBlock], ...]]
+          var VER_H = [
+            null,
+            [9, 17, [[1, 9]]],
+            [16, 28, [[1, 16]]],
+            [26, 22, [[2, 13]]],
+            [36, 16, [[4, 9]]],
+            [46, 22, [[2, 11], [2, 12]]],
+            [60, 28, [[4, 15]]],
+            [66, 26, [[4, 13], [1, 14]]],
+            [86, 26, [[4, 14], [2, 15]]],
+            [100, 24, [[4, 12], [4, 13]]],
+            [122, 28, [[6, 15], [2, 16]]],
+          ];
+
+          var ALIGN_POS = [
+            null,
+            [],
+            [6, 18],
+            [6, 22],
+            [6, 26],
+            [6, 30],
+            [6, 34],
+            [6, 22, 38],
+            [6, 24, 42],
+            [6, 26, 46],
+            [6, 28, 50],
+          ];
+
+          // Format info for ECC Level H (bits = 10) and mask 0..7, precomputed with BCH(15,5) ^ 0x5412
+          var FORMAT_H = [0x1689, 0x13be, 0x1ce7, 0x19d0, 0x0762, 0x0255, 0x0d0c, 0x083b];
+
+          // Version info for versions 7..10, precomputed with BCH(18,6)
+          var VERSION_INFO = {
+            7: 0x07c94,
+            8: 0x085bc,
+            9: 0x09a99,
+            10: 0x0a4d3,
+          };
+
+          function toUtf8Bytes(str) {
+            if (typeof TextEncoder !== 'undefined') {
+              return Array.from(new TextEncoder().encode(str));
+            }
+            var out = [];
+            for (var i = 0; i < str.length; i++) {
+              var c = str.charCodeAt(i);
+              if (c < 0x80) out.push(c);
+              else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+              else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+            }
+            return out;
+          }
+
+          function encode(text) {
+            var bytes = toUtf8Bytes(text);
+            // Choose smallest version 1..10 that fits bytes in Byte mode (4-bit mode + 8-bit len + 8*N + 4-bit term)
+            var version = -1;
+            for (var v = 1; v <= 10; v++) {
+              var capBytes = VER_H[v][0];
+              // Version 1..9 uses 8-bit char count; Version 10 uses 16-bit char count
+              var headerBits = v <= 9 ? 12 : 20;
+              var neededBytes = Math.ceil((headerBits + bytes.length * 8) / 8);
+              if (neededBytes <= capBytes) {
+                version = v;
+                break;
+              }
+            }
+            if (version === -1) {
+              throw new Error('Input too long for QR Version 1-10 (ECC H)');
+            }
+
+            var spec = VER_H[version];
+            var totalDataCw = spec[0];
+            var ecPerBlock = spec[1];
+            var groups = spec[2];
+
+            // Build bit stream
+            var bits = [];
+            function pushBits(val, len) {
+              for (var i = len - 1; i >= 0; i--) {
+                bits.push((val >>> i) & 1);
+              }
+            }
+
+            // Mode 0100 (Byte)
+            pushBits(4, 4);
+            pushBits(bytes.length, version <= 9 ? 8 : 16);
+            for (var i = 0; i < bytes.length; i++) {
+              pushBits(bytes[i], 8);
+            }
+
+            var maxBits = totalDataCw * 8;
+            var termLen = Math.min(4, maxBits - bits.length);
+            pushBits(0, termLen);
+            while (bits.length % 8 !== 0) bits.push(0);
+
+            var padBytes = [0xec, 0x11];
+            var padIdx = 0;
+            while (bits.length < maxBits) {
+              pushBits(padBytes[padIdx % 2], 8);
+              padIdx++;
+            }
+
+            var dataCw = new Uint8Array(totalDataCw);
+            for (var b = 0; b < totalDataCw; b++) {
+              var byteVal = 0;
+              for (var k = 0; k < 8; k++) {
+                byteVal = (byteVal << 1) | bits[b * 8 + k];
+              }
+              dataCw[b] = byteVal;
+            }
+
+            // Split into RS blocks and interleave
+            var dataBlocks = [];
+            var ecBlocks = [];
+            var offset = 0;
+            for (var g = 0; g < groups.length; g++) {
+              var count = groups[g][0];
+              var len = groups[g][1];
+              for (var c = 0; c < count; c++) {
+                var slice = dataCw.subarray(offset, offset + len);
+                offset += len;
+                dataBlocks.push(slice);
+                ecBlocks.push(rsRemainder(slice, ecPerBlock));
+              }
+            }
+
+            var interleaved = [];
+            var maxDataLen = 0;
+            for (var db = 0; db < dataBlocks.length; db++) {
+              if (dataBlocks[db].length > maxDataLen) maxDataLen = dataBlocks[db].length;
+            }
+            for (var idx = 0; idx < maxDataLen; idx++) {
+              for (var bi = 0; bi < dataBlocks.length; bi++) {
+                if (idx < dataBlocks[bi].length) interleaved.push(dataBlocks[bi][idx]);
+              }
+            }
+            for (var eIdx = 0; eIdx < ecPerBlock; eIdx++) {
+              for (var ebi = 0; ebi < ecBlocks.length; ebi++) {
+                interleaved.push(ecBlocks[ebi][eIdx]);
+              }
+            }
+
+            var size = version * 4 + 17;
+            var modules = new Uint8Array(size * size);
+            var isFunc = new Uint8Array(size * size);
+
+            function setFunc(r, c, dark) {
+              if (r < 0 || c < 0 || r >= size || c >= size) return;
+              modules[r * size + c] = dark ? 1 : 0;
+              isFunc[r * size + c] = 1;
+            }
+
+            // Finder patterns + separators
+            function drawFinder(top, left) {
+              for (var dr = -1; dr <= 7; dr++) {
+                for (var dc = -1; dc <= 7; dc++) {
+                  var r = top + dr;
+                  var c = left + dc;
+                  if (r < 0 || c < 0 || r >= size || c >= size) continue;
+                  var dark =
+                    dr >= 0 &&
+                    dr <= 6 &&
+                    dc >= 0 &&
+                    dc <= 6 &&
+                    (dr === 0 ||
+                      dr === 6 ||
+                      dc === 0 ||
+                      dc === 6 ||
+                      (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+                  setFunc(r, c, dark);
+                }
+              }
+            }
+            drawFinder(0, 0);
+            drawFinder(0, size - 7);
+            drawFinder(size - 7, 0);
+
+            // Timing patterns
+            for (var t = 8; t < size - 8; t++) {
+              setFunc(6, t, t % 2 === 0);
+              setFunc(t, 6, t % 2 === 0);
+            }
+
+            // Alignment patterns
+            var aligns = ALIGN_POS[version];
+            for (var a1 = 0; a1 < aligns.length; a1++) {
+              for (var a2 = 0; a2 < aligns.length; a2++) {
+                var ar = aligns[a1];
+                var ac = aligns[a2];
+                if (isFunc[ar * size + ac]) continue;
+                for (var dr2 = -2; dr2 <= 2; dr2++) {
+                  for (var dc2 = -2; dc2 <= 2; dc2++) {
+                    var dark2 = Math.max(Math.abs(dr2), Math.abs(dc2)) !== 1;
+                    setFunc(ar + dr2, ac + dc2, dark2);
+                  }
+                }
+              }
+            }
+
+            // Reserve format info areas + dark module
+            for (var f = 0; f < 9; f++) {
+              if (f !== 6) {
+                setFunc(8, f, false);
+                setFunc(f, 8, false);
+              }
+            }
+            for (var f2 = 0; f2 < 8; f2++) {
+              setFunc(8, size - 1 - f2, false);
+              setFunc(size - 1 - f2, 8, false);
+            }
+            setFunc(size - 8, 8, true);
+
+            // Version info for v >= 7
+            if (version >= 7) {
+              var vBits = VERSION_INFO[version];
+              for (var vi = 0; vi < 18; vi++) {
+                var bit = ((vBits >>> vi) & 1) === 1;
+                var vr = Math.floor(vi / 3);
+                var vc = size - 11 + (vi % 3);
+                setFunc(vr, vc, bit);
+                setFunc(vc, vr, bit);
+              }
+            }
+
+            // Place data bits in zig-zag columns
+            var bitIdx = 0;
+            var totalBits = interleaved.length * 8;
+            var upward = true;
+            for (var col = size - 1; col >= 1; col -= 2) {
+              if (col === 6) col = 5;
+              for (var step = 0; step < size; step++) {
+                var row = upward ? size - 1 - step : step;
+                for (var sub = 0; sub < 2; sub++) {
+                  var cc = col - sub;
+                  if (isFunc[row * size + cc]) continue;
+                  var isDark = false;
+                  if (bitIdx < totalBits) {
+                    isDark = ((interleaved[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1) === 1;
+                    bitIdx++;
+                  }
+                  modules[row * size + cc] = isDark ? 1 : 0;
+                }
+              }
+              upward = !upward;
+            }
+
+            function applyMask(base, maskId) {
+              var out = new Uint8Array(base);
+              for (var r = 0; r < size; r++) {
+                for (var c = 0; c < size; c++) {
+                  if (isFunc[r * size + c]) continue;
+                  var flip = false;
+                  switch (maskId) {
+                    case 0: flip = (r + c) % 2 === 0; break;
+                    case 1: flip = r % 2 === 0; break;
+                    case 2: flip = c % 3 === 0; break;
+                    case 3: flip = (r + c) % 3 === 0; break;
+                    case 4: flip = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0; break;
+                    case 5: flip = ((r * c) % 2) + ((r * c) % 3) === 0; break;
+                    case 6: flip = (((r * c) % 2) + ((r * c) % 3)) % 2 === 0; break;
+                    case 7: flip = (((r + c) % 2) + ((r * c) % 3)) % 2 === 0; break;
+                  }
+                  if (flip) out[r * size + c] ^= 1;
+                }
+              }
+              // Write format info
+              var fmt = FORMAT_H[maskId];
+              for (var i = 0; i <= 5; i++) out[8 * size + i] = (fmt >>> (14 - i)) & 1;
+              out[8 * size + 7] = (fmt >>> 8) & 1;
+              out[8 * size + 8] = (fmt >>> 7) & 1;
+              out[7 * size + 8] = (fmt >>> 6) & 1;
+              for (var j = 9; j < 15; j++) out[(14 - j) * size + 8] = (fmt >>> (14 - j)) & 1;
+
+              for (var k = 0; k < 8; k++) out[8 * size + (size - 1 - k)] = (fmt >>> k) & 1;
+              for (var m = 0; m < 7; m++) out[(size - 1 - m) * size + 8] = (fmt >>> (14 - m)) & 1;
+              out[(size - 8) * size + 8] = 1;
+              return out;
+            }
+
+            function penaltyScore(mat) {
+              var score = 0;
+              var darkCount = 0;
+              for (var r = 0; r < size; r++) {
+                var runColor = mat[r * size];
+                var runLen = 1;
+                for (var c = 1; c < size; c++) {
+                  var v = mat[r * size + c];
+                  if (v === runColor) {
+                    runLen++;
+                  } else {
+                    if (runLen >= 5) score += 3 + (runLen - 5);
+                    runColor = v;
+                    runLen = 1;
+                  }
+                }
+                if (runLen >= 5) score += 3 + (runLen - 5);
+              }
+              for (var c2 = 0; c2 < size; c2++) {
+                var runColor2 = mat[c2];
+                var runLen2 = 1;
+                for (var r2 = 1; r2 < size; r2++) {
+                  var v2 = mat[r2 * size + c2];
+                  if (v2 === runColor2) {
+                    runLen2++;
+                  } else {
+                    if (runLen2 >= 5) score += 3 + (runLen2 - 5);
+                    runColor2 = v2;
+                    runLen2 = 1;
+                  }
+                }
+                if (runLen2 >= 5) score += 3 + (runLen2 - 5);
+              }
+              for (var r3 = 0; r3 < size - 1; r3++) {
+                for (var c3 = 0; c3 < size - 1; c3++) {
+                  var a = mat[r3 * size + c3];
+                  if (
+                    a === mat[r3 * size + c3 + 1] &&
+                    a === mat[(r3 + 1) * size + c3] &&
+                    a === mat[(r3 + 1) * size + c3 + 1]
+                  ) {
+                    score += 3;
+                  }
+                }
+              }
+              for (var p = 0; p < mat.length; p++) {
+                if (mat[p]) darkCount++;
+              }
+              var ratio = (darkCount * 100) / mat.length;
+              score += Math.floor(Math.abs(ratio - 50) / 5) * 10;
+              return score;
+            }
+
+            var bestMat = null;
+            var bestScore = Infinity;
+            for (var mask = 0; mask < 8; mask++) {
+              var cand = applyMask(modules, mask);
+              var s = penaltyScore(cand);
+              if (s < bestScore) {
+                bestScore = s;
+                bestMat = cand;
+              }
+            }
+
+            return { size: size, data: bestMat, version: version };
+          }
+
+          return { encode: encode };
+        })();
+
+        /* =====================================================================
+         * Bus Captain UI Controller (Zero External Dependencies)
+         * ===================================================================== */
+        var BASE_URL = 'https://www.kmb.hk/?action=vc&vid=';
+        var STORAGE_FAVS = 'kmb_qr_favorites_v1';
+        var STORAGE_THEME = 'kmb_qr_theme_v1';
+        var DEFAULT_FAVS = [{ plate: 'AB1234' }, { plate: 'VK8296' }, { plate: 'WA756' }];
+
+        var plateInput = document.getElementById('plate-input');
+        var qrCanvas = document.getElementById('qr-canvas');
+        var plateBadge = document.getElementById('plate-badge');
+        var emptyNote = document.getElementById('empty-note');
+        var favBtn = document.getElementById('fav-btn');
+        var pasteBtn = document.getElementById('paste-btn');
+        var fullscreenBtn = document.getElementById('fullscreen-btn');
+        var savedSection = document.getElementById('saved-section');
+        var savedGrid = document.getElementById('saved-grid');
+        var themeToggle = document.getElementById('theme-toggle');
+
+        var guideToggle = document.getElementById('guide-toggle');
+        var guidePanel = document.getElementById('guide-panel');
+        var guideArrow = document.getElementById('guide-arrow');
+        var advancedToggle = document.getElementById('advanced-toggle');
+        var advancedBody = document.getElementById('advanced-body');
+        var advancedArrow = document.getElementById('advanced-arrow');
+
+        var fsOverlay = document.getElementById('fs-overlay');
+        var fsCanvas = document.getElementById('fs-canvas');
+        var fsHud = document.getElementById('fs-hud');
+        var fsClose = document.getElementById('fs-close');
+        var fsPlate = document.getElementById('fs-plate');
+        var fsQuickList = document.getElementById('fs-quick-list');
+        var toastEl = document.getElementById('toast');
+
+        var toastTimer = null;
+        var wakeLock = null;
+        var favorites = loadFavorites();
+        var currentPlate = favorites.length > 0 ? favorites[0].plate : 'AB1234';
+
+        function formatPlate(raw) {
+          return String(raw || '').replace(/\s+/g, '').toUpperCase();
+        }
+
+        function buildUrl(plate) {
+          var clean = formatPlate(plate);
+          return clean ? BASE_URL + encodeURIComponent(clean) : '';
+        }
+
+        function showToast(msg) {
+          toastEl.textContent = msg;
+          toastEl.hidden = false;
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toastEl.hidden = true;
+          }, 2400);
+        }
+
+        function loadFavorites() {
+          try {
+            var raw = localStorage.getItem(STORAGE_FAVS);
+            if (!raw) return DEFAULT_FAVS.slice();
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed
+                .map(function (item) {
+                  return { plate: formatPlate(typeof item === 'string' ? item : item && item.plate) };
+                })
+                .filter(function (item) {
+                  return item.plate.length > 0;
+                });
+            }
+            return [];
+          } catch (_) {
+            return DEFAULT_FAVS.slice();
+          }
+        }
+
+        function saveFavorites() {
+          try {
+            localStorage.setItem(STORAGE_FAVS, JSON.stringify(favorites));
+          } catch (_) {}
+        }
+
+        function drawQrToCanvas(canvas, text, canvasPx) {
+          var ctx = canvas.getContext('2d', { alpha: false });
+          if (!ctx) return;
+          if (canvas.width !== canvasPx) canvas.width = canvasPx;
+          if (canvas.height !== canvasPx) canvas.height = canvasPx;
+          ctx.imageSmoothingEnabled = false;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvasPx, canvasPx);
+
+          if (!text) return;
+
+          var qr = QR.encode(text);
+          var count = qr.size;
+          var quietPx = Math.ceil(canvasPx * 0.15); // 15% Quiet Zone on each side
+          var usable = canvasPx - quietPx * 2;
+          var modPx = Math.max(1, Math.floor(usable / count));
+          var actual = modPx * count;
+          var offset = Math.floor((canvasPx - actual) / 2);
+
+          ctx.fillStyle = '#000000';
+          for (var r = 0; r < count; r++) {
+            var rowOff = r * count;
+            for (var c = 0; c < count; c++) {
+              if (qr.data[rowOff + c]) {
+                ctx.fillRect(offset + c * modPx, offset + r * modPx, modPx, modPx);
+              }
+            }
+          }
+        }
+
+        function isFavorited(plate) {
+          for (var i = 0; i < favorites.length; i++) {
+            if (favorites[i].plate === plate) return true;
+          }
+          return false;
+        }
+
+        function renderFavorites() {
+          savedGrid.innerHTML = '';
+          fsQuickList.innerHTML = '';
+
+          if (favorites.length === 0) {
+            savedSection.hidden = true;
+            return;
+          }
+          savedSection.hidden = false;
+
+          favorites.forEach(function (item) {
+            var chip = document.createElement('div');
+            chip.className = 'saved-chip' + (item.plate === currentPlate ? ' active' : '');
+
+            var selBtn = document.createElement('button');
+            selBtn.type = 'button';
+            selBtn.className = 'saved-select';
+            selBtn.textContent = item.plate;
+            selBtn.addEventListener('click', function () {
+              setPlate(item.plate);
+            });
+
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'saved-del';
+            delBtn.textContent = '✕';
+            delBtn.setAttribute('aria-label', '刪除 ' + item.plate);
+            delBtn.addEventListener('click', function () {
+              favorites = favorites.filter(function (f) {
+                return f.plate !== item.plate;
+              });
+              saveFavorites();
+              renderUI();
+              showToast('已刪除 ' + item.plate);
+            });
+
+            chip.appendChild(selBtn);
+            chip.appendChild(delBtn);
+            savedGrid.appendChild(chip);
+
+            // Also add to fullscreen quick switch bar
+            var qBtn = document.createElement('button');
+            qBtn.type = 'button';
+            qBtn.className = 'fs-quick-btn' + (item.plate === currentPlate ? ' active' : '');
+            qBtn.textContent = item.plate;
+            qBtn.addEventListener('click', function () {
+              setPlate(item.plate);
+            });
+            fsQuickList.appendChild(qBtn);
+          });
+        }
+
+        function renderUI() {
+          var url = buildUrl(currentPlate);
+          if (plateInput.value !== currentPlate) {
+            plateInput.value = currentPlate;
+          }
+
+          drawQrToCanvas(qrCanvas, url, 720);
+          if (!fsOverlay.hidden) {
+            drawQrToCanvas(fsCanvas, url, 1080);
+          }
+
+          if (currentPlate) {
+            plateBadge.textContent = currentPlate;
+            plateBadge.hidden = false;
+            emptyNote.hidden = true;
+            fullscreenBtn.disabled = false;
+          } else {
+            plateBadge.hidden = true;
+            emptyNote.hidden = false;
+            fullscreenBtn.disabled = true;
+          }
+
+          fsPlate.textContent = '車牌：' + (currentPlate || '未輸入');
+
+          var fav = currentPlate && isFavorited(currentPlate);
+          favBtn.textContent = fav ? '⭐ 已記低車牌' : '⭐ 記低車牌';
+          favBtn.className = 'sec-btn' + (fav ? ' fav-active' : '');
+
+          renderFavorites();
+        }
+
+        function setPlate(raw) {
+          currentPlate = formatPlate(raw);
+          renderUI();
+        }
+
+        async function requestWakeLock() {
+          try {
+            if ('wakeLock' in navigator) {
+              wakeLock = await navigator.wakeLock.request('screen');
+            }
+          } catch (_) {}
+        }
+
+        function releaseWakeLock() {
+          if (wakeLock) {
+            wakeLock.release().catch(function () {});
+            wakeLock = null;
+          }
+        }
+
+        // Theme management
+        function applyTheme(theme) {
+          document.documentElement.setAttribute('data-theme', theme);
+          themeToggle.textContent = theme === 'dark' ? '☀️ 轉淺色' : '🌙 轉深色';
+          try {
+            localStorage.setItem(STORAGE_THEME, theme);
+          } catch (_) {}
+        }
+
+        (function initTheme() {
+          var saved = null;
+          try {
+            saved = localStorage.getItem(STORAGE_THEME);
+          } catch (_) {}
+          if (saved !== 'dark' && saved !== 'light') {
+            saved =
+              window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark';
+          }
+          applyTheme(saved);
+        })();
+
+        // Event bindings
+        plateInput.addEventListener('input', function (e) {
+          setPlate(e.target.value);
+        });
+
+        favBtn.addEventListener('click', function () {
+          if (currentPlate.length < 2) {
+            showToast('請先輸入正確車牌號碼');
+            return;
+          }
+          if (isFavorited(currentPlate)) {
+            favorites = favorites.filter(function (f) {
+              return f.plate !== currentPlate;
+            });
+            saveFavorites();
+            renderUI();
+            showToast('已取消記低 ' + currentPlate);
+          } else {
+            favorites.unshift({ plate: currentPlate });
+            saveFavorites();
+            renderUI();
+            showToast('已記低車牌 ' + currentPlate);
+          }
+        });
+
+        pasteBtn.addEventListener('click', async function () {
+          try {
+            if (navigator.clipboard && navigator.clipboard.readText) {
+              var txt = await navigator.clipboard.readText();
+              var clean = formatPlate(txt);
+              if (!clean) {
+                showToast('剪貼簿無車牌文字');
+                return;
+              }
+              setPlate(clean);
+              showToast('已貼上車牌：' + clean);
+            } else {
+              showToast('請長按輸入框手動貼上');
+            }
+          } catch (_) {
+            showToast('請長按輸入框手動貼上');
+          }
+        });
+
+        fullscreenBtn.addEventListener('click', function () {
+          if (!currentPlate) return;
+          fsOverlay.hidden = false;
+          fsHud.hidden = false;
+          drawQrToCanvas(fsCanvas, buildUrl(currentPlate), 1080);
+          requestWakeLock();
+        });
+
+        fsClose.addEventListener('click', function (e) {
+          e.stopPropagation();
+          fsOverlay.hidden = true;
+          releaseWakeLock();
+        });
+
+        fsOverlay.addEventListener('click', function (e) {
+          if (e.target === fsOverlay || e.target === fsCanvas) {
+            fsHud.hidden = !fsHud.hidden;
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !fsOverlay.hidden) {
+            fsOverlay.hidden = true;
+            releaseWakeLock();
+          }
+        });
+
+        themeToggle.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          applyTheme(next);
+        });
+
+        guideToggle.addEventListener('click', function () {
+          var nextOpen = guidePanel.hidden;
+          guidePanel.hidden = !nextOpen;
+          guideToggle.setAttribute('aria-expanded', String(nextOpen));
+          guideArrow.textContent = nextOpen ? '▲' : '▼';
+        });
+
+        advancedToggle.addEventListener('click', function () {
+          var nextOpen = advancedBody.hidden;
+          advancedBody.hidden = !nextOpen;
+          advancedToggle.setAttribute('aria-expanded', String(nextOpen));
+          advancedArrow.textContent = nextOpen ? '▲' : '▼';
+        });
+
+        // Initial render
+        renderUI();
+      })();
+    </script>
   </body>
 </html>
