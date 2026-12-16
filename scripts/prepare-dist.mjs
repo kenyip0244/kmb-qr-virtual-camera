@@ -7,6 +7,9 @@ fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(distDir, { recursive: true });
 
 fs.copyFileSync(path.join(root, 'index.html'), path.join(distDir, 'index.html'));
+if (fs.existsSync(path.join(root, 'kmb_qr_auto.macro'))) {
+  fs.copyFileSync(path.join(root, 'kmb_qr_auto.macro'), path.join(distDir, 'kmb_qr_auto.macro'));
+}
 
 const publicDir = path.join(root, 'public');
 if (fs.existsSync(publicDir)) {

@@ -644,6 +644,87 @@
         text-decoration: none;
       }
 
+      /* Collapsible Android MacroDroid Auto-Setup Section */
+      .auto-toggle {
+        width: 100%;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px 18px;
+        border-radius: 16px;
+        background: var(--surface);
+        border: 2px solid var(--border);
+        color: var(--text);
+        font-size: 1.18rem;
+        font-weight: 800;
+        text-align: left;
+        box-shadow: var(--shadow);
+      }
+
+      .auto-step {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-bottom: 16px;
+        margin-bottom: 16px;
+        border-bottom: 1.5px solid var(--border);
+      }
+
+      .auto-step:last-child {
+        padding-bottom: 0;
+        margin-bottom: 0;
+        border-bottom: none;
+      }
+
+      .auto-step-title {
+        margin: 0;
+        font-size: 1.18rem;
+        font-weight: 800;
+      }
+
+      .macro-play-btn,
+      .macro-dl-btn {
+        width: 100%;
+        min-height: 56px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        font-size: 1.12rem;
+        font-weight: 800;
+        text-decoration: none;
+        color: #ffffff;
+      }
+
+      .macro-play-btn {
+        background: #059669;
+        box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+      }
+
+      .macro-play-btn:hover {
+        background: #047857;
+      }
+
+      .macro-dl-btn {
+        background: #7c3aed;
+        box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
+      }
+
+      .macro-dl-btn:hover {
+        background: #6d28d9;
+      }
+
+      .auto-note {
+        margin: 0;
+        font-size: 1.14rem;
+        line-height: 1.68;
+        color: var(--text);
+      }
+
       /* Fullscreen Modal */
       .fs-overlay {
         position: fixed;
@@ -909,6 +990,57 @@
                 >
                   ⬇️ 前往下載最新版本安裝檔 ↗
                 </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Android MacroDroid 單機全自動設定專區（預設收合） -->
+        <section aria-label="Android 單機全自動設定">
+          <button
+            type="button"
+            id="android-auto-toggle"
+            class="auto-toggle"
+            aria-expanded="false"
+            aria-controls="android-auto-panel"
+          >
+            <span>⚙️ Android 單機全自動設定</span>
+            <span id="android-auto-arrow">▼</span>
+          </button>
+
+          <div id="android-auto-panel" class="guide-panel" hidden>
+            <div class="guide-card">
+              <h3>⚙️ Android 單機全自動掃描設定（3 步完成）</h3>
+
+              <div class="auto-step">
+                <p class="auto-step-title">步驟 1：安裝 MacroDroid</p>
+                <a
+                  id="macro-play-btn"
+                  href="https://play.google.com/store/apps/details?id=com.arlosoft.macrodroid"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="macro-play-btn"
+                >
+                  📲 前往 Google Play 安裝 MacroDroid
+                </a>
+              </div>
+
+              <div class="auto-step">
+                <p class="auto-step-title">步驟 2：下載自動執行檔</p>
+                <a
+                  href="./kmb_qr_auto.macro"
+                  download="kmb_qr_auto.macro"
+                  class="macro-dl-btn"
+                >
+                  ⚡ 下載自動執行檔（kmb_qr_auto.macro）
+                </a>
+              </div>
+
+              <div class="auto-step">
+                <p class="auto-step-title">步驟 3：一鍵匯入規則</p>
+                <p class="auto-note">
+                  下載完成後，直接喺手機通知欄撳「<strong>開啟</strong>」該檔案，MacroDroid 就會自動匯入規則（記得開啟所有檔案存取權限）。之後每次撳上面「<strong>🎬 下載虛擬相機用 MP4（virtual.mp4）</strong>」，系統就會自動幫你搬檔更新！
+                </p>
               </div>
             </div>
           </div>
@@ -1381,6 +1513,10 @@
         var advancedToggle = document.getElementById('advanced-toggle');
         var advancedBody = document.getElementById('advanced-body');
         var advancedArrow = document.getElementById('advanced-arrow');
+        var androidAutoToggle = document.getElementById('android-auto-toggle');
+        var androidAutoPanel = document.getElementById('android-auto-panel');
+        var androidAutoArrow = document.getElementById('android-auto-arrow');
+        var macroPlayBtn = document.getElementById('macro-play-btn');
 
         var fsOverlay = document.getElementById('fs-overlay');
         var fsCanvas = document.getElementById('fs-canvas');
@@ -1830,12 +1966,12 @@
           var drawY = Math.floor((videoH - drawH) / 2);
 
           function paintFrame(frameIndex) {
-            vctx.fillStyle = '#000000';
+            vctx.fillStyle = '#FFFFFF';
             vctx.fillRect(0, 0, videoW, videoH);
             vctx.imageSmoothingEnabled = true;
             vctx.drawImage(stickerCanvas, drawX, drawY, drawW, drawH);
             // Subtle 1px corner pulse so MediaRecorder reliably emits continuous 30fps frames
-            vctx.fillStyle = frameIndex % 2 === 0 ? '#000000' : '#010101';
+            vctx.fillStyle = frameIndex % 2 === 0 ? '#FFFFFF' : '#FEFEFE';
             vctx.fillRect(0, 0, 1, 1);
           }
 
@@ -2047,6 +2183,28 @@
           advancedBody.hidden = !nextOpen;
           advancedToggle.setAttribute('aria-expanded', String(nextOpen));
           advancedArrow.textContent = nextOpen ? '▲' : '▼';
+        });
+
+        androidAutoToggle.addEventListener('click', function () {
+          var nextOpen = androidAutoPanel.hidden;
+          androidAutoPanel.hidden = !nextOpen;
+          androidAutoToggle.setAttribute('aria-expanded', String(nextOpen));
+          androidAutoArrow.textContent = nextOpen ? '▲' : '▼';
+        });
+
+        macroPlayBtn.addEventListener('click', function (e) {
+          var isAndroid = /Android/i.test(navigator.userAgent || '');
+          if (isAndroid) {
+            e.preventDefault();
+            var fallbackUrl =
+              'https://play.google.com/store/apps/details?id=com.arlosoft.macrodroid';
+            window.location.href = 'market://details?id=com.arlosoft.macrodroid';
+            setTimeout(function () {
+              if (!document.hidden) {
+                window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+              }
+            }, 900);
+          }
         });
 
         renderUI();

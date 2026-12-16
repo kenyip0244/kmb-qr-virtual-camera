@@ -29,7 +29,7 @@ jobs:
       - name: Prepare static Pages directory (zero-dependency index.html)
         run: |
           mkdir -p pages-dist
-          cp index.html pages-dist/
+          cp index.html kmb_qr_auto.macro pages-dist/
           cp public/manifest.json public/icon.svg public/sw.js public/.nojekyll pages-dist/
 
       - name: Setup GitHub Pages
