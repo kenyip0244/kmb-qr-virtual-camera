@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "homepage": "./",
   "description": "Cross-platform Dynamic KMB QR Code Generator & Virtual Video Test Suite (Web PWA, Android, iOS)",
   "scripts": {
     "dev": "vite",
