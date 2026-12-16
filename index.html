@@ -324,6 +324,135 @@
         cursor: not-allowed;
       }
 
+      .share-site-btn {
+        width: 100%;
+        min-height: 56px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: #0284c7;
+        color: #ffffff;
+        font-size: 1.15rem;
+        font-weight: 800;
+        box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3);
+      }
+
+      .share-site-btn:hover {
+        background: #0369a1;
+      }
+
+      /* Share Website QR Modal */
+      .share-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1100;
+        background: rgba(15, 23, 42, 0.82);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .share-backdrop[hidden] {
+        display: none;
+      }
+
+      .share-card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--surface);
+        border: 2px solid var(--border);
+        border-radius: 20px;
+        padding: 22px 18px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        text-align: center;
+      }
+
+      .share-card h2 {
+        margin: 0;
+        font-size: 1.32rem;
+        font-weight: 900;
+      }
+
+      .share-qr-wrap {
+        background: #ffffff;
+        border: 3px solid #0f172a;
+        border-radius: 16px;
+        padding: 10px;
+      }
+
+      .share-qr-canvas {
+        width: 240px;
+        height: 240px;
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .share-url-pill {
+        width: 100%;
+        background: var(--surface-inset);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--text);
+        word-break: break-all;
+      }
+
+      .share-prompt {
+        margin: 0;
+        font-size: 1.18rem;
+        font-weight: 800;
+        line-height: 1.55;
+        color: var(--text);
+      }
+
+      .share-modal-actions {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 4px;
+      }
+
+      .share-copy-btn {
+        width: 100%;
+        min-height: 56px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: #16a34a;
+        color: #ffffff;
+        font-size: 1.14rem;
+        font-weight: 800;
+      }
+
+      .share-copy-btn:hover {
+        background: #15803d;
+      }
+
+      .share-close-btn {
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: var(--surface-2);
+        border: 1.5px solid var(--border);
+        color: var(--text);
+        font-size: 1.12rem;
+        font-weight: 800;
+      }
+
       .section-heading {
         margin: 0 0 12px;
         font-size: 1.14rem;
@@ -688,6 +817,9 @@
             <button type="button" id="save-img-btn" class="save-img-btn">
               💾 儲存 QR Code 圖片
             </button>
+            <button type="button" id="share-site-btn" class="share-site-btn">
+              📲 畀隔離位師兄開網站
+            </button>
           </div>
         </section>
 
@@ -731,7 +863,7 @@
               <div class="phone-group">
                 <h4>🍎 用 iPhone 嘅師兄：</h4>
                 <ol class="guide-list">
-                  <li>用 Safari 打開呢個網頁。</li>
+                  <li>用 Safari 打開網址：<code>https://kmb-qr-virtual-camera.pages.dev/</code></li>
                   <li>
                     撳螢幕最下面中間嗰個 <strong>「分享」制（正方形有個向上箭咀 ⬆️）</strong>。
                   </li>
@@ -744,7 +876,7 @@
               <div class="phone-group">
                 <h4>📱 用 Android 機（三星／小米等）嘅師兄：</h4>
                 <ol class="guide-list">
-                  <li>用 Chrome 打開呢個網頁。</li>
+                  <li>用 Chrome 打開網址：<code>https://kmb-qr-virtual-camera.pages.dev/</code></li>
                   <li>撳右上角 <strong>「三點」制（⋮）</strong>。</li>
                   <li>
                     撳 <strong>「加到主畫面」</strong>（或者「安裝應用程式」），桌面就會多咗個圖示，下次一撳即開！
@@ -792,6 +924,24 @@
         <div class="fs-bar">
           <span id="fs-plate" class="fs-plate">車牌：VJ9083</span>
           <div id="fs-quick-list" class="fs-quick-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Share Website Modal -->
+    <div id="share-modal" class="share-backdrop" hidden role="dialog" aria-modal="true" aria-label="畀隔離位師兄開網站">
+      <div class="share-card">
+        <h2>📲 畀隔離位師兄開網站</h2>
+        <div class="share-qr-wrap">
+          <canvas id="share-qr-canvas" class="share-qr-canvas" width="640" height="640"></canvas>
+        </div>
+        <div class="share-url-pill">https://kmb-qr-virtual-camera.pages.dev/</div>
+        <p class="share-prompt">叫隔離位師兄開手機相機對住呢個碼掃一下，即刻開到網頁！</p>
+        <div class="share-modal-actions">
+          <button type="button" id="share-copy-btn" class="share-copy-btn">
+            📋 複製網址（WhatsApp 轉發）
+          </button>
+          <button type="button" id="share-close-btn" class="share-close-btn">關閉</button>
         </div>
       </div>
     </div>
@@ -1193,6 +1343,7 @@
          * Authentic KMB Yellow Vehicle Sticker Renderer (3 : 3.6 Portrait Card)
          * ===================================================================== */
         var BASE_URL = 'https://www.kmb.hk/?action=vc&vid=';
+        var SITE_SHARE_URL = 'https://kmb-qr-virtual-camera.pages.dev/';
         var STORAGE_FAVS = 'kmb_qr_favorites_v1';
         var STORAGE_THEME = 'kmb_qr_theme_v1';
         var STORAGE_STYLE = 'kmb_qr_sticker_style_v1';
@@ -1209,6 +1360,11 @@
         var pasteBtn = document.getElementById('paste-btn');
         var fullscreenBtn = document.getElementById('fullscreen-btn');
         var saveImgBtn = document.getElementById('save-img-btn');
+        var shareSiteBtn = document.getElementById('share-site-btn');
+        var shareModal = document.getElementById('share-modal');
+        var shareQrCanvas = document.getElementById('share-qr-canvas');
+        var shareCopyBtn = document.getElementById('share-copy-btn');
+        var shareCloseBtn = document.getElementById('share-close-btn');
         var styleYellowBtn = document.getElementById('style-yellow-btn');
         var styleWhiteBtn = document.getElementById('style-white-btn');
         var savedSection = document.getElementById('saved-section');
@@ -1633,10 +1789,94 @@
           }
         });
 
+        function drawPlainWhiteQr(canvas, text, canvasPx) {
+          var ctx = canvas.getContext('2d', { alpha: false });
+          if (!ctx) return;
+          if (canvas.width !== canvasPx) canvas.width = canvasPx;
+          if (canvas.height !== canvasPx) canvas.height = canvasPx;
+          ctx.imageSmoothingEnabled = false;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvasPx, canvasPx);
+          if (!text) return;
+
+          var qr = QR.encode(text);
+          var count = qr.size;
+          var quietPx = Math.ceil(canvasPx * 0.14);
+          var usable = canvasPx - quietPx * 2;
+          var modPx = Math.max(1, Math.floor(usable / count));
+          var actual = modPx * count;
+          var offset = Math.floor((canvasPx - actual) / 2);
+
+          ctx.fillStyle = '#000000';
+          for (var r = 0; r < count; r++) {
+            var rowOff = r * count;
+            for (var c = 0; c < count; c++) {
+              if (qr.data[rowOff + c]) {
+                ctx.fillRect(offset + c * modPx, offset + r * modPx, modPx, modPx);
+              }
+            }
+          }
+        }
+
+        function copyTextToClipboard(text) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text);
+          }
+          return new Promise(function (resolve, reject) {
+            try {
+              var ta = document.createElement('textarea');
+              ta.value = text;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              var ok = document.execCommand('copy');
+              document.body.removeChild(ta);
+              if (ok) resolve();
+              else reject(new Error('copy failed'));
+            } catch (err) {
+              reject(err);
+            }
+          });
+        }
+
+        shareSiteBtn.addEventListener('click', function () {
+          drawPlainWhiteQr(shareQrCanvas, SITE_SHARE_URL, 640);
+          shareCopyBtn.textContent = '📋 複製網址（WhatsApp 轉發）';
+          shareModal.hidden = false;
+        });
+
+        shareCloseBtn.addEventListener('click', function () {
+          shareModal.hidden = true;
+        });
+
+        shareModal.addEventListener('click', function (e) {
+          if (e.target === shareModal) {
+            shareModal.hidden = true;
+          }
+        });
+
+        shareCopyBtn.addEventListener('click', function () {
+          copyTextToClipboard(SITE_SHARE_URL)
+            .then(function () {
+              shareCopyBtn.textContent = '✅ 已複製！可以貼去 WhatsApp';
+              showToast('已複製！');
+            })
+            .catch(function () {
+              showToast('請長按上面網址手動複製');
+            });
+        });
+
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && !fsOverlay.hidden) {
-            fsOverlay.hidden = true;
-            releaseWakeLock();
+          if (e.key === 'Escape') {
+            if (!shareModal.hidden) {
+              shareModal.hidden = true;
+            }
+            if (!fsOverlay.hidden) {
+              fsOverlay.hidden = true;
+              releaseWakeLock();
+            }
           }
         });
 
