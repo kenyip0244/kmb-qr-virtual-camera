@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>KMB QR Virtual Camera</string>
+    <key>CFBundleIdentifier</key>
+    <string>hk.kmb.qrvirtualcam.camera-extension</string>
+    <key>CMIOExtension</key>
+    <dict>
+        <key>CMIOExtensionMachServiceName</key>
+        <string>$(TeamIdentifierPrefix)hk.kmb.qrvirtualcam.camera-extension</string>
+    </dict>
+    <key>NSSystemExtensionUsageDescription</key>
+    <string>提供開發測試用的高對比度動態 QR Code 虛擬攝影機影像輸出源。</string>
+</dict>
+</plist>

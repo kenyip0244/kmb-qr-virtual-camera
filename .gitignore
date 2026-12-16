@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+*.local
+
+# Capacitor generated native build caches
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android-virtual-cam/.gradle/
+android-virtual-cam/build/
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+ios-virtual-cam/.build/
+ios-virtual-cam/.swiftpm/
+
+# Artifacts & packages
+*.apk
+*.aab
+*.ipa
+*.xcarchive
+
+# Logs & OS files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
