@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="九巴車牌 QR" />
-    <meta name="description" content="九巴車牌 QR Code 助手：打車牌即出 QR Code，一撳放大螢幕方便掃描" />
+    <meta name="description" content="九巴車牌 QR Code 助手：打車牌即出九巴黃底車牌貼紙 QR Code，一撳放大掃描" />
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./icon.svg" />
@@ -109,13 +109,14 @@
         height: 46px;
         flex-shrink: 0;
         border-radius: 13px;
-        background: linear-gradient(135deg, var(--accent), #9f1239);
+        background: #f5d800;
+        border: 2.5px solid #111111;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 1.05rem;
-        font-weight: 800;
-        color: #ffffff;
+        font-weight: 900;
+        color: #111111;
       }
 
       .brand h1 {
@@ -206,6 +207,11 @@
         font-weight: 700;
       }
 
+      .sec-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
       .sec-btn.fav-active {
         background: rgba(245, 158, 11, 0.18);
         border-color: #f59e0b;
@@ -216,40 +222,60 @@
         color: #fde047;
       }
 
-      .qr-box {
-        margin: 16px 0;
-        background: #ffffff;
-        border: 2px solid var(--border);
-        border-radius: 16px;
-        padding: 14px;
+      /* KMB Sticker Preview Stage */
+      .sticker-stage {
+        margin: 18px 0 14px;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 8px;
+        gap: 12px;
       }
 
       .qr-canvas {
         width: 100%;
-        max-width: 360px;
-        aspect-ratio: 1 / 1;
+        max-width: 330px;
+        aspect-ratio: 3 / 3.6;
         display: block;
+        border-radius: 4px;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
         image-rendering: pixelated;
         image-rendering: crisp-edges;
       }
 
-      .plate-badge {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 1.5rem;
-        font-weight: 900;
-        letter-spacing: 0.12em;
-        color: #0f172a;
+      .style-switch {
+        display: inline-flex;
+        background: var(--surface-inset);
+        border: 1.5px solid var(--border);
+        border-radius: 999px;
+        padding: 4px;
+        gap: 4px;
       }
 
-      .empty-note {
-        margin: 8px 0;
-        font-size: 1.12rem;
-        color: #475569;
+      .style-opt {
+        min-height: 38px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.94rem;
         font-weight: 700;
+      }
+
+      .style-opt.active {
+        background: #f5d800;
+        color: #111111;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      }
+
+      .style-opt.active.white-mode {
+        background: #ffffff;
+        color: #111111;
+      }
+
+      .action-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
       }
 
       .primary-btn {
@@ -273,6 +299,27 @@
       }
 
       .primary-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .save-img-btn {
+        width: 100%;
+        min-height: 54px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: var(--surface-2);
+        border: 1.5px solid var(--border);
+        color: var(--text);
+        font-size: 1.12rem;
+        font-weight: 800;
+      }
+
+      .save-img-btn:disabled {
         opacity: 0.45;
         cursor: not-allowed;
       }
@@ -383,7 +430,7 @@
         display: flex;
         flex-direction: column;
         gap: 12px;
-        font-size: 1.16rem; /* ~18.5px */
+        font-size: 1.16rem;
         line-height: 1.72;
         color: var(--text);
       }
@@ -402,7 +449,7 @@
         border-radius: 12px;
         background: var(--tip-bg);
         border: 1.5px solid var(--tip-border);
-        font-size: 1.14rem; /* ~18.2px */
+        font-size: 1.14rem;
         line-height: 1.65;
         color: var(--text);
       }
@@ -473,11 +520,15 @@
         position: fixed;
         inset: 0;
         z-index: 1000;
-        background: #ffffff;
+        background: #f5d800;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 16px;
+        padding: 20px;
+      }
+
+      .fs-overlay.white-bg {
+        background: #ffffff;
       }
 
       .fs-overlay[hidden] {
@@ -591,7 +642,7 @@
           <div class="brand-mark">QR</div>
           <div>
             <h1>九巴車牌 QR Code</h1>
-            <p>打車牌即出碼，一撳放大掃描</p>
+            <p>打車牌即出黃底貼紙，一撳放大掃描</p>
           </div>
         </div>
         <button type="button" id="theme-toggle" class="theme-btn">轉淺色</button>
@@ -604,8 +655,8 @@
             id="plate-input"
             type="text"
             class="big-input"
-            value="AB1234"
-            placeholder="例如 AB1234"
+            value="VJ9083"
+            placeholder="例如 VJ9083"
             autocomplete="off"
             autocapitalize="characters"
             spellcheck="false"
@@ -617,15 +668,27 @@
             <button type="button" id="paste-btn" class="sec-btn">📋 貼上車牌</button>
           </div>
 
-          <div class="qr-box">
-            <canvas id="qr-canvas" class="qr-canvas" width="720" height="720"></canvas>
-            <div id="plate-badge" class="plate-badge">AB1234</div>
-            <p id="empty-note" class="empty-note" hidden>請先喺上面輸入車牌號碼</p>
+          <div class="sticker-stage">
+            <canvas id="qr-canvas" class="qr-canvas" width="900" height="1080"></canvas>
+
+            <div class="style-switch" role="group" aria-label="貼紙底色切換">
+              <button type="button" id="style-yellow-btn" class="style-opt active">
+                🟨 九巴黃底貼紙
+              </button>
+              <button type="button" id="style-white-btn" class="style-opt white-mode">
+                ⬜ 純白高對比
+              </button>
+            </div>
           </div>
 
-          <button type="button" id="fullscreen-btn" class="primary-btn">
-            🔍 放大全螢幕（方便掃描）
-          </button>
+          <div class="action-stack">
+            <button type="button" id="fullscreen-btn" class="primary-btn">
+              🔍 放大全螢幕（方便掃描）
+            </button>
+            <button type="button" id="save-img-btn" class="save-img-btn">
+              💾 儲存 QR Code 圖片
+            </button>
+          </div>
         </section>
 
         <section id="saved-section" class="card" aria-label="已記低常用車牌">
@@ -650,15 +713,15 @@
               <h3>【點樣用？3 步就搞掂】</h3>
               <ol class="guide-list">
                 <li>
-                  <strong>打車牌：</strong>喺上面個框打入你部車嘅車牌（例如 <code>AB1234</code>，細階會自動變大階）。
+                  <strong>打車牌：</strong>喺上面個框打入你部車嘅車牌（例如 <code>VJ9083</code>，細階會自動變大階）。
                 </li>
-                <li><strong>出 QR Code：</strong>下面會即刻彈出一個專屬 QR Code。</li>
+                <li><strong>出 QR Code：</strong>下面會即刻彈出一個九巴車牌貼紙 QR Code。</li>
                 <li>
-                  <strong>拎去掃：</strong>撳一下「<strong>放大全螢幕</strong>」制（個芒會自動校到最光），直接對準部機掃描就得！
+                  <strong>拎去掃：</strong>撳一下「<strong>放大全螢幕</strong>」制（個芒會自動校到最光），直接對準部機掃描就得！亦可以撳「<strong>💾 儲存 QR Code 圖片</strong>」save 落相簿。
                 </li>
               </ol>
               <p class="guide-tip">
-                💡 小貼士：成日揸同一部車？撳個「<strong>⭐ 記低車牌</strong>」制，下次一撳就出，唔使次次重新打。
+                💡 小貼士：成日揸同一部車？撳個「<strong>⭐ 記低車牌</strong>」制，下次一撳就出，唔使次次重新打。如暗處舊款手機對焦較慢，可撳貼紙下面「<strong>純白高對比</strong>」。
               </p>
             </div>
 
@@ -720,14 +783,14 @@
 
     <!-- Fullscreen Overlay -->
     <div id="fs-overlay" class="fs-overlay" hidden role="dialog" aria-modal="true" aria-label="放大全螢幕掃描">
-      <canvas id="fs-canvas" class="fs-canvas" width="1080" height="1080"></canvas>
+      <canvas id="fs-canvas" class="fs-canvas" width="900" height="1080"></canvas>
       <div id="fs-hud" class="fs-hud">
         <div class="fs-bar">
           <span class="fs-hint">☀️ 已放大（輕撳畫面可隱藏按鈕）</span>
           <button type="button" id="fs-close" class="fs-close">✕ 關閉放大</button>
         </div>
         <div class="fs-bar">
-          <span id="fs-plate" class="fs-plate">車牌：AB1234</span>
+          <span id="fs-plate" class="fs-plate">車牌：VJ9083</span>
           <div id="fs-quick-list" class="fs-quick-list"></div>
         </div>
       </div>
@@ -741,10 +804,8 @@
 
         /* =====================================================================
          * Zero-Dependency Pure-JS ISO 18004 QR Code Encoder (Error Correction H)
-         * Supports Byte mode (UTF-8), Versions 1..10 (up to 119 bytes at ECC H)
          * ===================================================================== */
         var QR = (function () {
-          // GF(256) with primitive polynomial 0x11d
           var EXP = new Uint8Array(512);
           var LOG = new Uint8Array(256);
           (function initGF() {
@@ -792,8 +853,6 @@
             return rem;
           }
 
-          // Version 1..10 ECC Level H specs:
-          // [totalDataCodewords, ecPerBlock, [[blockCount, dataCodewordsPerBlock], ...]]
           var VER_H = [
             null,
             [9, 17, [[1, 9]]],
@@ -822,10 +881,8 @@
             [6, 28, 50],
           ];
 
-          // Format info for ECC Level H (bits = 10) and mask 0..7, precomputed with BCH(15,5) ^ 0x5412
           var FORMAT_H = [0x1689, 0x13be, 0x1ce7, 0x19d0, 0x0762, 0x0255, 0x0d0c, 0x083b];
 
-          // Version info for versions 7..10, precomputed with BCH(18,6)
           var VERSION_INFO = {
             7: 0x07c94,
             8: 0x085bc,
@@ -849,11 +906,9 @@
 
           function encode(text) {
             var bytes = toUtf8Bytes(text);
-            // Choose smallest version 1..10 that fits bytes in Byte mode (4-bit mode + 8-bit len + 8*N + 4-bit term)
             var version = -1;
             for (var v = 1; v <= 10; v++) {
               var capBytes = VER_H[v][0];
-              // Version 1..9 uses 8-bit char count; Version 10 uses 16-bit char count
               var headerBits = v <= 9 ? 12 : 20;
               var neededBytes = Math.ceil((headerBits + bytes.length * 8) / 8);
               if (neededBytes <= capBytes) {
@@ -870,7 +925,6 @@
             var ecPerBlock = spec[1];
             var groups = spec[2];
 
-            // Build bit stream
             var bits = [];
             function pushBits(val, len) {
               for (var i = len - 1; i >= 0; i--) {
@@ -878,7 +932,6 @@
               }
             }
 
-            // Mode 0100 (Byte)
             pushBits(4, 4);
             pushBits(bytes.length, version <= 9 ? 8 : 16);
             for (var i = 0; i < bytes.length; i++) {
@@ -906,7 +959,6 @@
               dataCw[b] = byteVal;
             }
 
-            // Split into RS blocks and interleave
             var dataBlocks = [];
             var ecBlocks = [];
             var offset = 0;
@@ -947,7 +999,6 @@
               isFunc[r * size + c] = 1;
             }
 
-            // Finder patterns + separators
             function drawFinder(top, left) {
               for (var dr = -1; dr <= 7; dr++) {
                 for (var dc = -1; dc <= 7; dc++) {
@@ -972,13 +1023,11 @@
             drawFinder(0, size - 7);
             drawFinder(size - 7, 0);
 
-            // Timing patterns
             for (var t = 8; t < size - 8; t++) {
               setFunc(6, t, t % 2 === 0);
               setFunc(t, 6, t % 2 === 0);
             }
 
-            // Alignment patterns
             var aligns = ALIGN_POS[version];
             for (var a1 = 0; a1 < aligns.length; a1++) {
               for (var a2 = 0; a2 < aligns.length; a2++) {
@@ -994,7 +1043,6 @@
               }
             }
 
-            // Reserve format info areas + dark module
             for (var f = 0; f < 9; f++) {
               if (f !== 6) {
                 setFunc(8, f, false);
@@ -1007,7 +1055,6 @@
             }
             setFunc(size - 8, 8, true);
 
-            // Version info for v >= 7
             if (version >= 7) {
               var vBits = VERSION_INFO[version];
               for (var vi = 0; vi < 18; vi++) {
@@ -1019,7 +1066,6 @@
               }
             }
 
-            // Place data bits in zig-zag columns
             var bitIdx = 0;
             var totalBits = interleaved.length * 8;
             var upward = true;
@@ -1060,7 +1106,6 @@
                   if (flip) out[r * size + c] ^= 1;
                 }
               }
-              // Write format info
               var fmt = FORMAT_H[maskId];
               for (var i = 0; i <= 5; i++) out[8 * size + i] = (fmt >>> (14 - i)) & 1;
               out[8 * size + 7] = (fmt >>> 8) & 1;
@@ -1145,20 +1190,27 @@
         })();
 
         /* =====================================================================
-         * Bus Captain UI Controller (Zero External Dependencies)
+         * Authentic KMB Yellow Vehicle Sticker Renderer (3 : 3.6 Portrait Card)
          * ===================================================================== */
         var BASE_URL = 'https://www.kmb.hk/?action=vc&vid=';
         var STORAGE_FAVS = 'kmb_qr_favorites_v1';
         var STORAGE_THEME = 'kmb_qr_theme_v1';
-        var DEFAULT_FAVS = [{ plate: 'AB1234' }, { plate: 'VK8296' }, { plate: 'WA756' }];
+        var STORAGE_STYLE = 'kmb_qr_sticker_style_v1';
+        var DEFAULT_FAVS = [{ plate: 'VJ9083' }, { plate: 'AB1234' }, { plate: 'VK8296' }];
+
+        var STICKER_W = 900;
+        var STICKER_H = 1080; // Exact 3 : 3.6 portrait ratio
+        var KMB_YELLOW = '#F5D800';
+        var KMB_INK = '#111111';
 
         var plateInput = document.getElementById('plate-input');
         var qrCanvas = document.getElementById('qr-canvas');
-        var plateBadge = document.getElementById('plate-badge');
-        var emptyNote = document.getElementById('empty-note');
         var favBtn = document.getElementById('fav-btn');
         var pasteBtn = document.getElementById('paste-btn');
         var fullscreenBtn = document.getElementById('fullscreen-btn');
+        var saveImgBtn = document.getElementById('save-img-btn');
+        var styleYellowBtn = document.getElementById('style-yellow-btn');
+        var styleWhiteBtn = document.getElementById('style-white-btn');
         var savedSection = document.getElementById('saved-section');
         var savedGrid = document.getElementById('saved-grid');
         var themeToggle = document.getElementById('theme-toggle');
@@ -1181,7 +1233,8 @@
         var toastTimer = null;
         var wakeLock = null;
         var favorites = loadFavorites();
-        var currentPlate = favorites.length > 0 ? favorites[0].plate : 'AB1234';
+        var currentPlate = favorites.length > 0 ? favorites[0].plate : 'VJ9083';
+        var stickerStyle = loadStickerStyle(); // 'yellow' | 'white'
 
         function formatPlate(raw) {
           return String(raw || '').replace(/\s+/g, '').toUpperCase();
@@ -1198,7 +1251,7 @@
           if (toastTimer) clearTimeout(toastTimer);
           toastTimer = setTimeout(function () {
             toastEl.hidden = true;
-          }, 2400);
+          }, 2500);
         }
 
         function loadFavorites() {
@@ -1227,31 +1280,113 @@
           } catch (_) {}
         }
 
-        function drawQrToCanvas(canvas, text, canvasPx) {
+        function loadStickerStyle() {
+          try {
+            var s = localStorage.getItem(STORAGE_STYLE);
+            return s === 'white' ? 'white' : 'yellow';
+          } catch (_) {
+            return 'yellow';
+          }
+        }
+
+        function saveStickerStyle() {
+          try {
+            localStorage.setItem(STORAGE_STYLE, stickerStyle);
+          } catch (_) {}
+        }
+
+        function drawSpacedCenteredText(ctx, text, centerX, centerY, trackingPx) {
+          var chars = Array.from(text);
+          var widths = chars.map(function (ch) {
+            return ctx.measureText(ch).width;
+          });
+          var totalW = 0;
+          for (var i = 0; i < widths.length; i++) {
+            totalW += widths[i];
+            if (i < widths.length - 1) totalW += trackingPx;
+          }
+          var cursorX = centerX - totalW / 2;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          for (var j = 0; j < chars.length; j++) {
+            ctx.fillText(chars[j], cursorX, centerY);
+            cursorX += widths[j] + trackingPx;
+          }
+        }
+
+        /**
+         * Renders the authentic KMB portrait sticker (3 : 3.6 ratio):
+         * - Vibrant KMB Yellow (#F5D800) or Pure White (#FFFFFF) background
+         * - Crisp #111111 outer border (~3.5px at display size)
+         * - Bold uppercase license plate centered at the top
+         * - High-contrast #111111 Level-H QR Code centered below with generous quiet zone
+         */
+        function drawStickerCanvas(canvas, plate, url, style) {
+          var w = STICKER_W;
+          var h = STICKER_H;
+          if (canvas.width !== w) canvas.width = w;
+          if (canvas.height !== h) canvas.height = h;
+
           var ctx = canvas.getContext('2d', { alpha: false });
           if (!ctx) return;
-          if (canvas.width !== canvasPx) canvas.width = canvasPx;
-          if (canvas.height !== canvasPx) canvas.height = canvasPx;
-          ctx.imageSmoothingEnabled = false;
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, canvasPx, canvasPx);
 
-          if (!text) return;
+          var bgColor = style === 'white' ? '#FFFFFF' : KMB_YELLOW;
+          var inkColor = KMB_INK;
 
-          var qr = QR.encode(text);
+          // 1. Card background fill
+          ctx.fillStyle = bgColor;
+          ctx.fillRect(0, 0, w, h);
+
+          // 2. Crisp black outer border (~3.5px at 330px display width -> ~10px on 900px canvas)
+          var borderPx = 10;
+          ctx.strokeStyle = inkColor;
+          ctx.lineWidth = borderPx;
+          ctx.strokeRect(borderPx / 2, borderPx / 2, w - borderPx, h - borderPx);
+
+          // 3. Top bold license plate text (centered with generous top margin)
+          var displayPlate = plate || '請輸入車牌';
+          var baseFontSize = displayPlate.length > 7 ? Math.round(w * 0.115) : Math.round(w * 0.145);
+          ctx.fillStyle = inkColor;
+          ctx.font =
+            '900 ' +
+            baseFontSize +
+            'px "Arial Black", "Helvetica Neue", "Noto Sans TC", "PingFang HK", sans-serif';
+
+          var tracking = plate ? Math.round(baseFontSize * 0.07) : 0;
+          drawSpacedCenteredText(ctx, displayPlate, w / 2, Math.round(h * 0.15), tracking);
+
+          // 4. Lower QR Code matrix centered with generous yellow/white quiet zone
+          if (!url) {
+            ctx.fillStyle = inkColor;
+            ctx.font = '700 40px "PingFang HK", "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('請喺上面輸入車牌號碼', w / 2, Math.round(h * 0.58));
+            return;
+          }
+
+          var qr = QR.encode(url);
           var count = qr.size;
-          var quietPx = Math.ceil(canvasPx * 0.15); // 15% Quiet Zone on each side
-          var usable = canvasPx - quietPx * 2;
-          var modPx = Math.max(1, Math.floor(usable / count));
-          var actual = modPx * count;
-          var offset = Math.floor((canvasPx - actual) / 2);
 
-          ctx.fillStyle = '#000000';
+          // Reserve clean 15% quiet zone on left/right and generous top/bottom breathing room
+          var sideQuietPx = Math.round(w * 0.14);
+          var qrAreaTop = Math.round(h * 0.255);
+          var qrAreaBottom = Math.round(h * 0.935);
+          var maxQrBox = Math.min(w - sideQuietPx * 2, qrAreaBottom - qrAreaTop);
+
+          var modPx = Math.max(1, Math.floor(maxQrBox / count));
+          var actualQrPx = modPx * count;
+
+          var offsetX = Math.floor((w - actualQrPx) / 2);
+          var offsetY = Math.floor(qrAreaTop + (qrAreaBottom - qrAreaTop - actualQrPx) / 2);
+
+          ctx.imageSmoothingEnabled = false;
+          ctx.fillStyle = inkColor;
           for (var r = 0; r < count; r++) {
             var rowOff = r * count;
             for (var c = 0; c < count; c++) {
               if (qr.data[rowOff + c]) {
-                ctx.fillRect(offset + c * modPx, offset + r * modPx, modPx, modPx);
+                ctx.fillRect(offsetX + c * modPx, offsetY + r * modPx, modPx, modPx);
               }
             }
           }
@@ -1304,7 +1439,6 @@
             chip.appendChild(delBtn);
             savedGrid.appendChild(chip);
 
-            // Also add to fullscreen quick switch bar
             var qBtn = document.createElement('button');
             qBtn.type = 'button';
             qBtn.className = 'fs-quick-btn' + (item.plate === currentPlate ? ' active' : '');
@@ -1322,25 +1456,23 @@
             plateInput.value = currentPlate;
           }
 
-          drawQrToCanvas(qrCanvas, url, 720);
+          drawStickerCanvas(qrCanvas, currentPlate, url, stickerStyle);
           if (!fsOverlay.hidden) {
-            drawQrToCanvas(fsCanvas, url, 1080);
+            fsOverlay.className = 'fs-overlay' + (stickerStyle === 'white' ? ' white-bg' : '');
+            drawStickerCanvas(fsCanvas, currentPlate, url, stickerStyle);
           }
 
-          if (currentPlate) {
-            plateBadge.textContent = currentPlate;
-            plateBadge.hidden = false;
-            emptyNote.hidden = true;
-            fullscreenBtn.disabled = false;
-          } else {
-            plateBadge.hidden = true;
-            emptyNote.hidden = false;
-            fullscreenBtn.disabled = true;
-          }
+          var hasPlate = currentPlate.length > 0;
+          fullscreenBtn.disabled = !hasPlate;
+          saveImgBtn.disabled = !hasPlate;
+
+          styleYellowBtn.className = 'style-opt' + (stickerStyle === 'yellow' ? ' active' : '');
+          styleWhiteBtn.className =
+            'style-opt white-mode' + (stickerStyle === 'white' ? ' active' : '');
 
           fsPlate.textContent = '車牌：' + (currentPlate || '未輸入');
 
-          var fav = currentPlate && isFavorited(currentPlate);
+          var fav = hasPlate && isFavorited(currentPlate);
           favBtn.textContent = fav ? '⭐ 已記低車牌' : '⭐ 記低車牌';
           favBtn.className = 'sec-btn' + (fav ? ' fav-active' : '');
 
@@ -1349,6 +1481,12 @@
 
         function setPlate(raw) {
           currentPlate = formatPlate(raw);
+          renderUI();
+        }
+
+        function setStickerStyle(nextStyle) {
+          stickerStyle = nextStyle;
+          saveStickerStyle();
           renderUI();
         }
 
@@ -1367,7 +1505,6 @@
           }
         }
 
-        // Theme management
         function applyTheme(theme) {
           document.documentElement.setAttribute('data-theme', theme);
           themeToggle.textContent = theme === 'dark' ? '☀️ 轉淺色' : '🌙 轉深色';
@@ -1393,6 +1530,14 @@
         // Event bindings
         plateInput.addEventListener('input', function (e) {
           setPlate(e.target.value);
+        });
+
+        styleYellowBtn.addEventListener('click', function () {
+          setStickerStyle('yellow');
+        });
+
+        styleWhiteBtn.addEventListener('click', function () {
+          setStickerStyle('white');
         });
 
         favBtn.addEventListener('click', function () {
@@ -1434,11 +1579,45 @@
           }
         });
 
+        saveImgBtn.addEventListener('click', function () {
+          if (!currentPlate) return;
+          var exportCanvas = document.createElement('canvas');
+          drawStickerCanvas(exportCanvas, currentPlate, buildUrl(currentPlate), stickerStyle);
+          var filename = 'KMB_' + currentPlate + '.png';
+          try {
+            if (exportCanvas.toBlob) {
+              exportCanvas.toBlob(function (blob) {
+                if (!blob) return;
+                var objUrl = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = objUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () {
+                  URL.revokeObjectURL(objUrl);
+                }, 1500);
+                showToast('已儲存圖片：' + filename);
+              }, 'image/png');
+            } else {
+              var a = document.createElement('a');
+              a.href = exportCanvas.toDataURL('image/png');
+              a.download = filename;
+              a.click();
+              showToast('已儲存圖片：' + filename);
+            }
+          } catch (_) {
+            showToast('儲存失敗，請截圖保存');
+          }
+        });
+
         fullscreenBtn.addEventListener('click', function () {
           if (!currentPlate) return;
+          fsOverlay.className = 'fs-overlay' + (stickerStyle === 'white' ? ' white-bg' : '');
           fsOverlay.hidden = false;
           fsHud.hidden = false;
-          drawQrToCanvas(fsCanvas, buildUrl(currentPlate), 1080);
+          drawStickerCanvas(fsCanvas, currentPlate, buildUrl(currentPlate), stickerStyle);
           requestWakeLock();
         });
 
@@ -1462,7 +1641,8 @@
         });
 
         themeToggle.addEventListener('click', function () {
-          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          var next =
+            document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
           applyTheme(next);
         });
 
@@ -1480,7 +1660,6 @@
           advancedArrow.textContent = nextOpen ? '▲' : '▼';
         });
 
-        // Initial render
         renderUI();
       })();
     </script>
