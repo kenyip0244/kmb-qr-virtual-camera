@@ -6,6 +6,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-web-and-android:
     name: Build Web PWA & Android APK (Ubuntu)
@@ -63,12 +66,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../kmb-qr-virtual-camera-android.apk
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: android-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: kmb-qr-virtual-camera-android.apk
           retention-days: 30
 
   build-ios-unsigned:
@@ -142,3 +146,48 @@ jobs:
           name: ios-unsigned-ipa
           path: ios/App/kmb-qr-virtual-camera-unsigned.ipa
           retention-days: 30
+
+  publish-release:
+    name: Publish APK & IPA to GitHub Releases
+    needs:
+      - build-web-and-android
+      - build-ios-unsigned
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Android APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: android-debug-apk
+          path: release-assets
+
+      - name: Download iOS IPA artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-unsigned-ipa
+          path: release-assets
+
+      - name: Update latest release tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f latest "${{ github.sha }}"
+          git push -f origin latest
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: "KMB QR Virtual Camera — Latest Build (#${{ github.run_number }})"
+          prerelease: false
+          make_latest: true
+          body: |
+            ### 跨平台動態 QR Code 生成與虛擬影像測試工具（自動編譯版本 #${{ github.run_number }}）
+
+            - 🤖 **Android 安裝檔**：下載 `kmb-qr-virtual-camera-android.apk` 直接於手機安裝（如提示未知來源請允許授權）。
+            - 🍎 **iOS 無簽名測試包**：下載 `kmb-qr-virtual-camera-unsigned.ipa`，透過 **TrollStore** 直接開啟永久安裝，或使用 **Sideloadly / AltStore** 簽名側載。
+          files: |
+            release-assets/kmb-qr-virtual-camera-android.apk
+            release-assets/kmb-qr-virtual-camera-unsigned.ipa

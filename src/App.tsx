@@ -1,20 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BookOpen,
   Camera,
+  Check,
   ClipboardPaste,
   Copy,
   Download,
   History,
+  Layers,
   Maximize2,
   Monitor,
+  Moon,
   Radio,
   Smartphone,
   Star,
   Sun,
+  SunMedium,
   Trash2,
   Video,
-  Layers,
-  Check,
 } from 'lucide-react';
 import { buildKmbUrl, formatPlate, isValidPlate } from './core/plate';
 import {
@@ -36,18 +39,30 @@ import {
   saveSettings,
   type AppSettings,
   type PlateRecord,
+  type ThemeMode,
 } from './core/storage';
 import { enableMaxBrightness, readClipboardText, restoreBrightness } from './core/device';
 import { FullscreenModal } from './components/FullscreenModal';
 import { FloatingQuickSwitcher } from './components/FloatingQuickSwitcher';
+import { GuideAndDownloadSection } from './components/GuideAndDownloadSection';
 
 type ActiveTab = 'favorites' | 'history' | 'platforms';
+
+function detectPreferredTheme(): ThemeMode {
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
+    return 'light';
+  }
+  return 'dark';
+}
 
 export function App() {
   const [plate, setPlate] = useState<string>('AB1234');
   const [favorites, setFavorites] = useState<PlateRecord[]>(DEFAULT_FAVORITES);
   const [history, setHistory] = useState<PlateRecord[]>([]);
-  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<AppSettings>(() => ({
+    ...DEFAULT_SETTINGS,
+    theme: detectPreferredTheme(),
+  }));
   const [activeTab, setActiveTab] = useState<ActiveTab>('favorites');
   const [matrixInfo, setMatrixInfo] = useState<QrMatrixInfo | null>(null);
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
@@ -61,6 +76,7 @@ export function App() {
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
 
+  const currentTheme: ThemeMode = settings.theme ?? detectPreferredTheme();
   const formattedPlate = useMemo(() => formatPlate(plate), [plate]);
   const targetUrl = useMemo(() => buildKmbUrl(formattedPlate), [formattedPlate]);
   const plateValid = useMemo(() => isValidPlate(formattedPlate), [formattedPlate]);
@@ -83,7 +99,10 @@ export function App() {
       if (!active) return;
       setFavorites(favs);
       setHistory(hist);
-      setSettings(cfg);
+      setSettings({
+        ...cfg,
+        theme: cfg.theme ?? detectPreferredTheme(),
+      });
       if (favs.length > 0) {
         setPlate(favs[0].plate);
       }
@@ -92,6 +111,11 @@ export function App() {
       active = false;
     };
   }, []);
+
+  // Sync data-theme attribute on <html>
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', currentTheme);
+  }, [currentTheme]);
 
   // Persist settings changes & manage screen brightness
   useEffect(() => {
@@ -120,7 +144,6 @@ export function App() {
     setMatrixInfo(info);
   }, [targetUrl, settings.aspectRatio, settings.surround, formattedPlate]);
 
-  // Record history when a valid plate is selected/committed
   const commitToHistory = useCallback((nextPlate: string) => {
     const clean = formatPlate(nextPlate);
     if (!isValidPlate(clean)) return;
@@ -300,6 +323,17 @@ export function App() {
     setSettings((s) => ({ ...s, exportWidth: w, exportHeight: h }));
   };
 
+  const scrollToGuide = () => {
+    document.getElementById('guide-and-download')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const toggleTheme = () => {
+    setSettings((s) => ({
+      ...s,
+      theme: currentTheme === 'dark' ? 'light' : 'dark',
+    }));
+  };
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -311,6 +345,19 @@ export function App() {
           </div>
         </div>
         <div className="topbar-actions">
+          <button type="button" className="pill-btn" onClick={scrollToGuide}>
+            <BookOpen size={15} />
+            <span>安裝與教學</span>
+          </button>
+          <button
+            type="button"
+            className="pill-btn"
+            onClick={toggleTheme}
+            title="切換深色 / 淺色模式"
+          >
+            {currentTheme === 'dark' ? <SunMedium size={15} /> : <Moon size={15} />}
+            <span>{currentTheme === 'dark' ? '淺色模式' : '深色模式'}</span>
+          </button>
           <button
             type="button"
             className={`pill-btn ${settings.autoMaxBrightness ? 'active' : ''}`}
@@ -651,6 +698,9 @@ export function App() {
           </div>
         </section>
       </main>
+
+      {/* Guide & Download Section */}
+      <GuideAndDownloadSection onInstalledPwa={showToast} />
 
       <FullscreenModal
         open={fullscreenOpen}

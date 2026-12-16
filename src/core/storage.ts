@@ -8,6 +8,8 @@ export interface PlateRecord {
   updatedAt: number;
 }
 
+export type ThemeMode = 'dark' | 'light';
+
 export interface AppSettings {
   autoMaxBrightness: boolean;
   aspectRatio: AspectRatioMode;
@@ -15,6 +17,7 @@ export interface AppSettings {
   exportWidth: number;
   exportHeight: number;
   showFloatingWidget: boolean;
+  theme?: ThemeMode;
 }
 
 const KEYS = {
