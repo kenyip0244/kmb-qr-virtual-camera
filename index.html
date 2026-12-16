@@ -817,6 +817,9 @@
             <button type="button" id="save-img-btn" class="save-img-btn">
               💾 儲存 QR Code 圖片
             </button>
+            <button type="button" id="save-mp4-btn" class="save-img-btn">
+              🎬 下載虛擬相機用 MP4（virtual.mp4）
+            </button>
             <button type="button" id="share-site-btn" class="share-site-btn">
               📲 畀隔離位師兄開網站
             </button>
@@ -1360,6 +1363,7 @@
         var pasteBtn = document.getElementById('paste-btn');
         var fullscreenBtn = document.getElementById('fullscreen-btn');
         var saveImgBtn = document.getElementById('save-img-btn');
+        var saveMp4Btn = document.getElementById('save-mp4-btn');
         var shareSiteBtn = document.getElementById('share-site-btn');
         var shareModal = document.getElementById('share-modal');
         var shareQrCanvas = document.getElementById('share-qr-canvas');
@@ -1388,6 +1392,7 @@
 
         var toastTimer = null;
         var wakeLock = null;
+        var isRecordingMp4 = false;
         var favorites = loadFavorites();
         var currentPlate = favorites.length > 0 ? favorites[0].plate : 'VJ9083';
         var stickerStyle = loadStickerStyle(); // 'yellow' | 'white'
@@ -1621,6 +1626,9 @@
           var hasPlate = currentPlate.length > 0;
           fullscreenBtn.disabled = !hasPlate;
           saveImgBtn.disabled = !hasPlate;
+          if (!isRecordingMp4) {
+            saveMp4Btn.disabled = !hasPlate;
+          }
 
           styleYellowBtn.className = 'style-opt' + (stickerStyle === 'yellow' ? ' active' : '');
           styleWhiteBtn.className =
@@ -1766,6 +1774,147 @@
           } catch (_) {
             showToast('儲存失敗，請截圖保存');
           }
+        });
+
+        function pickSupportedMp4MimeType() {
+          if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) {
+            return '';
+          }
+          var candidates = [
+            'video/mp4;codecs=avc1.42E01E',
+            'video/mp4;codecs=avc1',
+            'video/mp4',
+            'video/webm;codecs=h264',
+            'video/webm;codecs=vp8',
+            'video/webm',
+          ];
+          for (var i = 0; i < candidates.length; i++) {
+            if (MediaRecorder.isTypeSupported(candidates[i])) {
+              return candidates[i];
+            }
+          }
+          return '';
+        }
+
+        saveMp4Btn.addEventListener('click', function () {
+          if (!currentPlate || isRecordingMp4) return;
+
+          var videoW = 720;
+          var videoH = 1280;
+          var videoCanvas = document.createElement('canvas');
+          videoCanvas.width = videoW;
+          videoCanvas.height = videoH;
+
+          if (typeof videoCanvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+            showToast('此瀏覽器不支援錄製影片，請用 Chrome 或 Safari');
+            return;
+          }
+
+          var mimeType = pickSupportedMp4MimeType();
+          if (!mimeType) {
+            showToast('此瀏覽器不支援 MP4 錄製格式');
+            return;
+          }
+
+          // Render crisp KMB sticker onto offscreen canvas first
+          var stickerCanvas = document.createElement('canvas');
+          drawStickerCanvas(stickerCanvas, currentPlate, buildUrl(currentPlate), stickerStyle);
+
+          var vctx = videoCanvas.getContext('2d', { alpha: false });
+          if (!vctx) return;
+
+          // Center the 3 : 3.6 sticker inside 720x1280 portrait frame with zero distortion
+          var drawW = 620;
+          var drawH = Math.round((drawW * STICKER_H) / STICKER_W); // 744px
+          var drawX = Math.floor((videoW - drawW) / 2);
+          var drawY = Math.floor((videoH - drawH) / 2);
+
+          function paintFrame(frameIndex) {
+            vctx.fillStyle = '#000000';
+            vctx.fillRect(0, 0, videoW, videoH);
+            vctx.imageSmoothingEnabled = true;
+            vctx.drawImage(stickerCanvas, drawX, drawY, drawW, drawH);
+            // Subtle 1px corner pulse so MediaRecorder reliably emits continuous 30fps frames
+            vctx.fillStyle = frameIndex % 2 === 0 ? '#000000' : '#010101';
+            vctx.fillRect(0, 0, 1, 1);
+          }
+
+          paintFrame(0);
+
+          isRecordingMp4 = true;
+          saveMp4Btn.disabled = true;
+          saveMp4Btn.textContent = '⏳ 正在製作 virtual.mp4...';
+
+          var stream = videoCanvas.captureStream(30);
+          var chunks = [];
+          var recorder;
+          try {
+            recorder = new MediaRecorder(stream, {
+              mimeType: mimeType,
+              videoBitsPerSecond: 2500000,
+            });
+          } catch (_) {
+            recorder = new MediaRecorder(stream);
+          }
+
+          var frameIdx = 1;
+          var frameTimer = setInterval(function () {
+            paintFrame(frameIdx++);
+          }, 33);
+
+          recorder.ondataavailable = function (ev) {
+            if (ev.data && ev.data.size > 0) {
+              chunks.push(ev.data);
+            }
+          };
+
+          recorder.onstop = function () {
+            clearInterval(frameTimer);
+            stream.getTracks().forEach(function (t) {
+              t.stop();
+            });
+            isRecordingMp4 = false;
+            saveMp4Btn.disabled = !currentPlate;
+            saveMp4Btn.textContent = '🎬 下載虛擬相機用 MP4（virtual.mp4）';
+
+            var isNativeMp4 = mimeType.indexOf('video/mp4') === 0;
+            var blobType = isNativeMp4 ? 'video/mp4' : mimeType;
+            var blob = new Blob(chunks, { type: blobType });
+            var objUrl = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = objUrl;
+            a.download = 'virtual.mp4';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () {
+              URL.revokeObjectURL(objUrl);
+            }, 2000);
+
+            showToast(
+              isNativeMp4
+                ? '已下載 virtual.mp4（720×1280）'
+                : '已下載 virtual.mp4（兼容封裝）'
+            );
+          };
+
+          recorder.onerror = function () {
+            clearInterval(frameTimer);
+            stream.getTracks().forEach(function (t) {
+              t.stop();
+            });
+            isRecordingMp4 = false;
+            saveMp4Btn.disabled = !currentPlate;
+            saveMp4Btn.textContent = '🎬 下載虛擬相機用 MP4（virtual.mp4）';
+            showToast('錄製失敗，請改用最新版 Chrome 或 Safari');
+          };
+
+          recorder.start(200);
+          setTimeout(function () {
+            if (recorder.state === 'recording') {
+              recorder.stop();
+            }
+          }, 1000);
         });
 
         fullscreenBtn.addEventListener('click', function () {
