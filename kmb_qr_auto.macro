@@ -1,42 +1,54 @@
 {
-  "exportFormatVersion": 1,
-  "macro": {
-    "m_GUID": -5842910472819304123,
-    "m_name": "KMB QR 自動更新虛擬相機 (virtual.mp4)",
-    "m_description": "當瀏覽器下載 virtual*.mp4 至 Download 資料夾時，自動複製並覆蓋至 /DCIM/Camera1/virtual.mp4，供虛擬相機即時讀取最新車牌 QR Code。",
-    "m_category": "KMB QR",
-    "m_enabled": true,
-    "m_isOrCondition": false,
-    "m_triggerList": [
-      {
-        "m_classType": "FileOperationTrigger",
-        "m_option": 0,
-        "m_path": "/storage/emulated/0/Download",
-        "m_filePattern": "virtual*.mp4",
-        "m_comment": "監控 /Download/virtual*.mp4 新增或更新"
-      }
-    ],
-    "m_actionList": [
-      {
-        "m_classType": "PauseAction",
-        "m_delayInMilliSeconds": 500,
-        "m_comment": "等待檔案寫入完成"
-      },
-      {
-        "m_classType": "FileOperationV21Action",
-        "m_option": 0,
-        "m_fromPath": "/storage/emulated/0/Download",
-        "m_filePattern": "virtual*.mp4",
-        "m_toPath": "/storage/emulated/0/DCIM/Camera1/virtual.mp4",
-        "m_overwrite": true,
-        "m_comment": "自動搬移並覆蓋至 DCIM/Camera1/virtual.mp4"
-      },
-      {
-        "m_classType": "ToastAction",
-        "m_messageText": "✅ 已自動更新虛擬相機車牌 QR Code！",
-        "m_duration": 0
-      }
-    ],
-    "m_constraintList": []
-  }
+  "m_macroList": [
+    {
+      "m_GUID": -5829104738291048291,
+      "m_actionList": [
+        {
+          "m_delayInMilliSeconds": 1000,
+          "m_delayInSeconds": 1,
+          "m_useAlarm": false,
+          "m_SIGUID": -5829104738291048293,
+          "m_classType": "PauseAction",
+          "m_constraintList": [],
+          "m_isDisabled": false,
+          "m_isOrCondition": false
+        },
+        {
+          "m_fileOption": 1,
+          "m_fromPath": "/storage/emulated/0/Download",
+          "m_fromName": "virtual*.mp4",
+          "m_toPath": "/storage/emulated/0/DCIM/Camera1",
+          "m_toName": "virtual.mp4",
+          "m_overwrite": true,
+          "m_SIGUID": -5829104738291048294,
+          "m_classType": "FileOperationV21Action",
+          "m_constraintList": [],
+          "m_isDisabled": false,
+          "m_isOrCondition": false
+        }
+      ],
+      "m_category": "工具",
+      "m_constraintList": [],
+      "m_description": "自動將下載的 virtual.mp4 移動並覆蓋至 DCIM/Camera1/virtual.mp4",
+      "m_descriptionOpen": true,
+      "m_enabled": true,
+      "m_excludeLog": false,
+      "m_headingColor": -16742232,
+      "m_isOrCondition": false,
+      "m_name": "九巴 QR 自動搬檔",
+      "m_triggerList": [
+        {
+          "m_path": "/storage/emulated/0/Download",
+          "m_filePattern": "virtual*.mp4",
+          "m_option": 0,
+          "m_SIGUID": -5829104738291048292,
+          "m_classType": "FolderChangeTrigger",
+          "m_constraintList": [],
+          "m_isDisabled": false,
+          "m_isOrCondition": false
+        }
+      ]
+    }
+  ],
+  "m_version": 5380000
 }

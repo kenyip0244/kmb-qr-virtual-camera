@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kmb-qr-virtual-cam-v8';
+const CACHE_NAME = 'kmb-qr-virtual-cam-v9';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {

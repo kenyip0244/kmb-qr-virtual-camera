@@ -995,8 +995,8 @@
           </div>
         </section>
 
-        <!-- Android MacroDroid 單機全自動設定專區（預設收合） -->
-        <section aria-label="Android 單機全自動設定">
+        <!-- Android MacroDroid 自動搬檔設定專區（預設收合，支援 ?setup=1 自動展開） -->
+        <section id="android-auto-section" aria-label="Android 自動搬檔設定">
           <button
             type="button"
             id="android-auto-toggle"
@@ -1004,13 +1004,13 @@
             aria-expanded="false"
             aria-controls="android-auto-panel"
           >
-            <span>⚙️ Android 單機全自動設定</span>
+            <span>⚙️ Android 自動搬檔設定</span>
             <span id="android-auto-arrow">▼</span>
           </button>
 
           <div id="android-auto-panel" class="guide-panel" hidden>
             <div class="guide-card">
-              <h3>⚙️ Android 單機全自動掃描設定（3 步完成）</h3>
+              <h3>⚙️ Android 自動搬檔設定（3 步完成）</h3>
 
               <div class="auto-step">
                 <p class="auto-step-title">步驟 1：安裝 MacroDroid</p>
@@ -1032,14 +1032,14 @@
                   download="kmb_qr_auto.macro"
                   class="macro-dl-btn"
                 >
-                  ⚡ 下載自動執行檔（kmb_qr_auto.macro）
+                  ⚡ 下載自動執行檔 (kmb_qr_auto.macro)
                 </a>
               </div>
 
               <div class="auto-step">
-                <p class="auto-step-title">步驟 3：一鍵匯入規則</p>
+                <p class="auto-step-title">步驟 3：匯入與權限設定</p>
                 <p class="auto-note">
-                  下載完成後，直接喺手機通知欄撳「<strong>開啟</strong>」該檔案，MacroDroid 就會自動匯入規則（記得開啟所有檔案存取權限）。之後每次撳上面「<strong>🎬 下載虛擬相機用 MP4（virtual.mp4）</strong>」，系統就會自動幫你搬檔更新！
+                  下載完成後，直接喺手機通知欄撳「<strong>開啟</strong>」該檔案即可自動匯入 MacroDroid。匯入後記得開啟「<strong>所有檔案存取權限</strong>」（如有提示，可點入規則重新授權 <code>Download</code> 與 <code>DCIM/Camera1</code> 資料夾），亦可自行喺動作列表加上「<strong>啟動目標 App</strong>」。
                 </p>
               </div>
             </div>
@@ -2208,6 +2208,24 @@
         });
 
         renderUI();
+
+        // Support ?setup=1 query parameter to auto-expand and scroll to Android setup section
+        (function handleSetupQueryParam() {
+          try {
+            var params = new URLSearchParams(window.location.search || '');
+            if (params.get('setup') === '1') {
+              androidAutoPanel.hidden = false;
+              androidAutoToggle.setAttribute('aria-expanded', 'true');
+              androidAutoArrow.textContent = '▲';
+              var section = document.getElementById('android-auto-section');
+              if (section && section.scrollIntoView) {
+                setTimeout(function () {
+                  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 120);
+              }
+            }
+          } catch (_) {}
+        })();
       })();
     </script>
   </body>
