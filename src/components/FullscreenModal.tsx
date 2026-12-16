@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Minimize2, Sun, Monitor } from 'lucide-react';
+import { Minimize2, Sun } from 'lucide-react';
 import {
   getAspectDimensions,
   renderHighContrastQr,
@@ -16,7 +16,6 @@ interface FullscreenModalProps {
   surround: SurroundMode;
   favorites: PlateRecord[];
   onSelectPlate: (plate: string) => void;
-  onChangeAspectRatio: (mode: AspectRatioMode) => void;
   onClose: () => void;
 }
 
@@ -28,7 +27,6 @@ export function FullscreenModal({
   surround,
   favorites,
   onSelectPlate,
-  onChangeAspectRatio,
   onClose,
 }: FullscreenModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -42,9 +40,8 @@ export function FullscreenModal({
       width,
       height,
       surround,
-      plateCaption: plate,
     });
-  }, [open, url, aspectRatio, surround, plate]);
+  }, [open, url, aspectRatio, surround]);
 
   useEffect(() => {
     if (!open) return;
@@ -63,7 +60,7 @@ export function FullscreenModal({
       onClick={() => setShowHud((v) => !v)}
       role="dialog"
       aria-modal="true"
-      aria-label="全螢幕 QR 模擬顯示模式"
+      aria-label="放大螢幕掃描模式"
     >
       <div className="fullscreen-stage">
         <canvas ref={canvasRef} className="fullscreen-canvas" />
@@ -73,29 +70,16 @@ export function FullscreenModal({
         <div className="fullscreen-hud" onClick={(e) => e.stopPropagation()}>
           <div className="hud-top">
             <span className="hud-badge">
-              <Sun size={14} /> MAX 亮度 · ECC-H · 15% 靜默區
+              <Sun size={18} /> 螢幕已校到最光（輕撳畫面可隱藏按鈕）
             </span>
-            <div className="hud-actions">
-              {(['16:9', '4:3', '1:1'] as AspectRatioMode[]).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  className={`hud-chip ${aspectRatio === mode ? 'active' : ''}`}
-                  onClick={() => onChangeAspectRatio(mode)}
-                >
-                  <Monitor size={12} /> {mode}
-                </button>
-              ))}
-              <button type="button" className="hud-close" onClick={onClose}>
-                <Minimize2 size={16} /> 退出全螢幕
-              </button>
-            </div>
+            <button type="button" className="hud-close" onClick={onClose}>
+              <Minimize2 size={18} /> 關閉放大
+            </button>
           </div>
 
           <div className="hud-bottom">
             <div className="hud-plate-info">
-              <strong>{plate || '未輸入車牌'}</strong>
-              <span>{url}</span>
+              <strong>車牌：{plate || '未輸入'}</strong>
             </div>
             {favorites.length > 0 && (
               <div className="hud-quick-list">
